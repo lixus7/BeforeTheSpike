@@ -1,0 +1,24 @@
+Data, fonts and program of this page
+
+The page is static. It makes no request to any other site and stores only your choice of language and theme, in your own browser.
+
+Electricity prices and pre-dispatch forecasts    AEMO
+  What       NSW1 dispatch prices, averaged to half hours, and the half-hourly pre-dispatch and five-minute pre-dispatch price forecasts, June 2025 to November 2026
+  Source     Australian Energy Market Operator (AEMO), https://www.nemweb.com.au
+  Terms      AEMO permits the use of its published material for any purpose with accurate attribution:
+             https://www.aemo.com.au/privacy-and-legal-notices/copyright-permissions
+  Changes    Five-minute prices are averaged to half hours. Forecasts are rounded to whole dollars. In the first hour and a half the five-minute forecast is shown where it is above $300 and higher than the half-hourly one.
+  This page is not affiliated with AEMO.
+
+"Ours" forecasts                                 made for this page
+  What       A replay of our own model over the same days, whole dollars
+
+Sofia Sans Extra Condensed                       SIL Open Font License 1.1    licenses/sofia-sans-OFL.txt
+  Source     https://github.com/lettersoup/Sofia-Sans
+
+Schibsted Grotesk                                SIL Open Font License 1.1    licenses/schibsted-grotesk-OFL.txt
+  Source     https://github.com/schibsted/schibsted-grotesk
+
+Noto Sans SC, Black                              SIL Open Font License 1.1    licenses/noto-sans-sc-OFL.txt
+  Source     https://github.com/google/fonts/tree/main/ofl/notosanssc
+  Changes    Cut down to the characters that this page sets in large type.

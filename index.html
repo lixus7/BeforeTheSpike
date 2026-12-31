@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before the Spike: who sees a power price spike first?</title>
+<meta name="description" content="An interactive replay of electricity price spikes in New South Wales, Australia. Move time and compare AEMO's price forecast with ours, up to 16 hours before each spike.">
+<meta property="og:title" content="Before the Spike">
+<meta property="og:description" content="Electricity price spikes in New South Wales, replayed. Who saw them coming?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lixus7.github.io/BeforeTheSpike/">
+<meta property="og:image" content="https://lixus7.github.io/BeforeTheSpike/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/core.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/i18n.js"><link rel="modulepreload" href="js/replay.js"><link rel="modulepreload" href="js/score.js"><link rel="modulepreload" href="js/days.js"><link rel="modulepreload" href="js/battery.js"><link rel="modulepreload" href="js/tools.js"><link rel="modulepreload" href="js/tip.js">
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#play" data-t="skip">Skip to the replay</a>
+<header class="top">
+  <a class="brand" href="#replay"><svg viewBox="0 0 34 24" aria-hidden="true"><rect x="19" y="0" width="7" height="24" class="yb"/><path d="M0 19H9V16H19V3H26V17H34" fill="none" stroke="currentColor" stroke-width="3"/></svg><span data-t="brand">Before the Spike</span></a>
+  <nav><a href="#replay" data-t="nav_replay">Replay</a><a href="#score" data-t="nav_score">Score</a><a href="#days" data-t="nav_days">Every day</a><a href="#battery" data-t="nav_game">Battery game</a><a href="#trust" data-t="nav_trust">Trust it?</a><a href="#about" data-t="nav_about">About</a></nav>
+  <div class="set"><button id="lang" data-t="lang">中文</button><button id="theme" data-ta="theme" aria-label="Dark or light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
+</header>
+<main>
+<section id="replay" class="stage"><div id="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="head">
+    <h1 data-t="h1">Who saw <br>it coming?</h1>
+    <div class="say" id="saybox">
+      <p class="when"><b id="clock">&nbsp;</b> <span id="ahead"></span></p>
+      <p id="says_o" class="o"><small data-t="ours">Ours</small><b>&nbsp;</b><i></i></p>
+      <p id="says_a" class="a"><small data-t="aemo">AEMO</small><b>&nbsp;</b><i></i></p>
+    </div>
+    <p class="tell" data-t="tell"></p>
+  </div>
+  <div class="legend"><p><b id="what">&nbsp;</b> <span id="what_sub"></span></p><p class="keyrow"><span id="v_t"></span><span class="k r"><i></i><span data-t="real">Real price</span> <b id="v_real"></b></span><span class="k o"><i></i><span data-t="ours">Ours</span> <b id="v_o"></b></span><span class="k a"><i></i><span data-t="aemo">AEMO</span> <b id="v_a"></b></span><span class="k g"><i></i><span data-t="later">What came next</span></span><span class="unit" data-t="unit">A$ per MWh</span></p></div>
+  <div id="chart"></div>
+  <div class="under"><span id="lane_q" class="vh"></span></div>
+  <div id="hit"></div>
+  <input id="range" class="vh-range" type="range" min="0" max="31" step="1" data-ta="slider" aria-label="Time of the forecast">
+</div>
+<div class="ctl">
+  <div class="btns"><button id="play" class="big"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M3 1v14l12-7z"/><path class="p2" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg><span data-t="play">Play</span></button><button id="back" data-ta="back" aria-label="Half an hour back">←</button><button id="fwd" data-ta="fwd" aria-label="Half an hour on">→</button></div>
+  <div class="views"><div id="views" class="seg" role="group" data-ta="view" aria-label="Camera angle"><button aria-pressed="true"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 12h7V9h6V3h4v8h5" /></svg><span data-t="v0">Curves</span></button><button aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 5h6V2h3v3h5M3 9h8V5h3v4h7M1 14h10V9h4v5h8"/></svg><span data-t="v1">Mountains</span></button><button aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 2h16M3 6h16M5 10h16M7 14h16"/></svg><span data-t="v2">Map</span></button></div><p id="view_note"></p></div>
+  <div class="btns end"><button id="prev" data-t="prev">Previous spike</button><button id="next" data-t="next">Next spike</button><button id="share" data-t="share">Copy link</button></div>
+</div>
+<p class="leadin" id="lead_in"></p>
+<h2 class="small" data-t="pick">Start with one of these</h2>
+<div id="film"></div>
+<p class="more"><a href="#score" id="pick_more"></a></p>
+</section>
+
+<section id="score">
+  <h2 data-t="score_h">How early do you want to know?</h2>
+  <div class="board"><div><p class="intro" id="score_p"></p>
+  <div class="dial"><label for="lead" class="lead_now"></label><input type="range" id="lead" min="0" max="9" step="1"><div class="ticks" id="ticks"></div></div></div>
+  <div class="nums"><div class="o"><small data-t="ours">Ours</small><b id="n_o"></b><span id="n_ol"></span><em><b id="f_o"></b> <span id="f_ol"></span></em></div><div class="a"><small data-t="aemo">AEMO</small><b id="n_a"></b><span id="n_al"></span><em><b id="f_a"></b> <span id="f_al"></span></em></div></div></div>
+  <div id="filters" role="group"></div>
+  <div class="scroll"><div class="skybox"><div id="sky"></div><div id="sky_y" aria-hidden="true"></div></div></div><p class="late_mark" data-t="late_mark"></p>
+  <div class="two"><figure><figcaption data-t="curve_h"></figcaption><div id="c_seen"></div></figure><figure><figcaption data-t="curve_f"></figcaption><div id="c_false"></div></figure></div>
+  <p class="avg"><b data-t="avg_h"></b> <span id="avg"></span></p><p class="note"><span data-t="false_def"></span> <span data-t="five_min"></span></p>
+  <details><summary data-t="list_h"></summary><div class="scroll"><table id="list"><thead><tr><th data-s="s" rowspan="2"><button data-t="th_when"></button></th><th data-s="p" rowspan="2"><button data-t="th_top"></button></th><th data-s="n" rowspan="2"><button data-t="th_len"></button></th><th colspan="2" data-t="th_seen"></th></tr><tr><th data-s="o"><button data-t="ours"></button></th><th data-s="a"><button data-t="aemo"></button></th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+
+<section id="days">
+  <h2 data-t="days_h">Every single day</h2><p class="intro" id="days_p"></p>
+  <div class="dial slim"><input type="range" id="lead2" min="0" max="9" step="1" data-ta="hours_ahead" aria-label="Hours ahead"><div class="ticks" id="ticks2"></div></div>
+  <ul class="lg"><li><i class="sp"></i><span data-t="lg_y"></span></li><li><i class="sp" data-o="all"></i><span data-t="lg_o"></span></li><li><i class="sp" data-a="all"></i><span data-t="lg_a"></span></li><li><i class="sp" data-o="some" data-a="some"></i><span data-t="lg_some"></span></li><li><i data-o="false"></i><span data-t="lg_fo"></span></li><li><i data-a="false"></i><span data-t="lg_fa"></span></li></ul>
+  <div id="cal"></div>
+</section>
+
+<section id="battery">
+  <h2 data-t="game_h">Now you run the battery</h2><p class="intro" data-t="game_p"></p>
+  <div id="game"><div id="g_days" role="group" data-ta="g_day"></div>
+    <div class="g_main"><div class="g_top"><p><b id="g_date"></b> <span id="g_clock"></span></p><div class="g_side"><span data-t="g_side"></span><div id="g_side" class="seg"><button data-s="o" class="o" data-t="ours"></button><button data-s="a" class="a" data-t="aemo"></button></div></div></div><canvas id="g_cv" aria-hidden="true"></canvas>
+      <div id="g_btns"><button id="g_buy"><b data-t="g_buy"></b></button><button id="g_wait"><b data-t="g_wait"></b></button><button id="g_sell"><b data-t="g_sell"></b></button><p><span data-t="g_hold"></span> <button id="g_skip" class="lk" data-t="g_skip"></button></p></div>
+      <div id="g_end" hidden aria-live="polite"><p id="g_said"></p><button id="g_new" class="big" data-t="again"></button></div></div>
+    <aside><div class="cell"><div id="g_fill"></div><p><small data-t="g_full"></small><b id="g_soc"></b></p></div><h3 data-t="g_cash"></h3><ul id="g_race"></ul></aside></div>
+  <p class="note" data-t="g_rules"></p>
+  <h3 class="sub" data-t="acc_h"></h3><p class="intro" data-t="acc_p"></p><div id="acc"></div>
+</section>
+
+<section id="trust">
+  <h2 data-t="trust_h">AEMO says a spike is coming. Believe it?</h2><p class="intro" data-t="trust_p"></p>
+  <div class="t_top"><p><b id="t_word"></b><span id="t_count"></span><i id="t_bar"></i></p><div class="ticks mini" id="ticks3"></div></div>
+  <canvas id="t_cv" aria-hidden="true"></canvas><input id="t_range" class="vh-focus" type="range" min="10" max="90" step="5" data-ta="tr_axis"><p class="axis" data-t="tr_axis"></p>
+  <h2 class="second" data-t="left_h">Is it over yet?</h2><p class="intro" data-t="left_p"></p>
+  <div class="l_box"><p class="l_head"><label><span data-t="lf_pick"></span> <select id="l_pick"></select></label><b id="l_at"></b></p><div class="scroll"><div id="l_blocks"></div></div><div id="l_say" aria-live="polite"></div><button id="l_next" class="big" data-t="lf_next"></button></div><p class="note" id="l_sum"></p>
+</section>
+
+<section id="about"><h2 data-t="about_h">What you are looking at</h2>
+<dl><div><dt data-t="ab1_h"></dt><dd id="ab1"></dd></div><div><dt data-t="ab2_h"></dt><dd data-t="ab2"></dd></div><div><dt data-t="ab3_h"></dt><dd data-t="ab3"></dd></div><div><dt data-t="ab4_h"></dt><dd data-t="ab4"></dd></div><div><dt data-t="ab5_h"></dt><dd data-t="ab5"></dd></div><div class="keys"><dt data-t="ab6_h"></dt><dd data-t="ab6"></dd></div></dl></section>
+</main>
+<footer><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
+<noscript><p style="padding:40px">This page needs JavaScript.</p></noscript>
+</body>
+</html>
