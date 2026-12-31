@@ -13,6 +13,9 @@ Electricity prices and pre-dispatch forecasts    AEMO
 "Ours" forecasts                                 made for this page
   What       A replay of our own model over the same days, whole dollars
 
+Data Cruiser logo                                (c) Data Cruiser, all rights reserved
+  Files      logo/
+
 Sofia Sans Extra Condensed                       SIL Open Font License 1.1    licenses/sofia-sans-OFL.txt
   Source     https://github.com/lettersoup/Sofia-Sans
 
