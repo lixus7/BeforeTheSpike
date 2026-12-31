@@ -1,5 +1,6 @@
 // The main picture. One scene of all forecasts made before a spike, seen from the side (curves), at an angle (mountains) or from above (map).
-import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=a9dd7dc9';
+import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=6e43b49a';
+import * as signs from './signs.js?v=6e43b49a';
 
 const BEFORE = 31, AFTER = 9;
 let f = null;                 // what is in focus: a first slot, n half hours, p top price, q quiet day, sp the spike
@@ -60,7 +61,7 @@ function say() {
     words.push(`${t(n === 'o' ? 'ours' : 'aemo')}: ${w}`);
   }
   range.value = r - first(); range.setAttribute('aria-valuetext', `${hm(r)}, ${aheadText(k)}. ${words.join('. ')}`);
-  readout();
+  readout(); signs.draw(f, r);
 }
 function readout() {
   const s = hover ?? null, r = Math.round(now), v = (S, q) => q == null ? null : S.get(r)?.[q - r];
@@ -73,7 +74,7 @@ export const redraw = () => { if (f) { cancelAnimationFrame(raf); paint(); } };
 function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
 function geometry(w, h) {
   const b = box.getBoundingClientRect(), c = cv.getBoundingClientRect(), y0 = b.top - c.top, y1 = b.bottom - c.top;
-  const small = w <= 860, x0 = b.left - c.left, L = x0 + (small ? 12 : x0 > 40 ? 0 : 40), R = w - (small ? 12 : 40);
+  const small = w <= 860, x0 = b.left - c.left, L = x0 + (small ? 12 : x0 > 40 ? 0 : 40), R = b.right - c.left - (small ? 12 : b.right < c.right - 40 ? 0 : 40);
   return { w, h, y0, y1, L, R, small, X: s => L + (s - s0()) / (s1() - s0()) * (R - L) };
 }
 export let G = null;
@@ -185,7 +186,7 @@ function field(g, n, S, y, h) {
 // clock times, the two rows of lamps, hours ahead
 function axis(g, r, F) {
   const { X, y1, small, L, R, w } = G, cw = X(1) - X(0), a = y1 + (small ? 14 : 18), lh = small ? 14 : 18, gap = small ? 3 : 4;
-  const bold = `800 ${small ? 11 : 14}px ${FONT()}`, count = n => seen[n].filter((v, i) => v && first() + i <= r).length, m = r - first() + 1, words = n => `${t(n === 'o' ? 'ours' : 'aemo')}  ${t(f.q ? 'lane_nq' : 'lane_n', { n: count(n), m })}`; g.font = bold; const roomy = !small && ['o', 'a'].every(n => X(last() + 1) + 8 + g.measureText(words(n)).width < w - 6);
+  const bold = `800 ${small ? 11 : 14}px ${FONT()}`, count = n => seen[n].filter((v, i) => v && first() + i <= r).length, m = r - first() + 1, words = n => `${t(n === 'o' ? 'ours' : 'aemo')}  ${t(f.q ? 'lane_nq' : 'lane_n', { n: count(n), m })}`; g.font = bold; const roomy = !small && ['o', 'a'].every(n => X(last() + 1) + 8 + g.measureText(words(n)).width < R + 34);
   g.font = F; g.textBaseline = 'middle';
   ['o', 'a'].forEach((n, k) => {
     const y = a + k * (lh + gap);
@@ -217,7 +218,9 @@ export function play() {
   };
   tween = requestAnimationFrame(go);
 }
+const touch = () => $('#player').classList.add('touched');      // from now on the facts take the place of the instructions
 export function goTo(v, smooth = false) {
+  touch();
   stop(); v = clamp(v, first(), last()); hint = false;
   if (!smooth || calm()) { now = v; say(); draw(); mark(); button(); return; }
   const from = now; let t0 = null; const go = ts => { t0 ??= ts; const q = clamp((ts - t0) / 260, 0, 1); now = lerp(from, v, q); paint(); if (q < 1) tween = requestAnimationFrame(go); else { now = v; say(); mark(); button(); } }; tween = requestAnimationFrame(go);
@@ -235,14 +238,15 @@ export function init() {
   cv = $('#scene'); box = $('#chart'); range = $('#range');
   const at = e => { const c = cv.getBoundingClientRect(), { X } = G; return s0() + (e.clientX - c.left - X(s0())) / (X(1) - X(0)); };
   const hit = $('#hit');
-  hit.addEventListener('pointerdown', e => { if (e.button) return; stop(); dragging = true; hint = false; hit.setPointerCapture(e.pointerId); now = clamp(at(e), first(), last()); hover = null; say(); draw(); });
+  hit.addEventListener('pointerdown', e => { if (e.button) return; touch(); stop(); dragging = true; hint = false; hit.setPointerCapture(e.pointerId); now = clamp(at(e), first(), last()); hover = null; say(); draw(); });
   hit.addEventListener('pointermove', e => { const s = at(e); if (dragging) { now = clamp(s, first(), last()); say(); draw(); } else if (e.pointerType === 'mouse') { hover = clamp(Math.floor(s), s0(), s1() - 1); readout(); draw(); } });
   const up = () => { if (!dragging) return; dragging = false; goTo(Math.round(now), true); };
   hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up); hit.addEventListener('pointerleave', () => { hover = null; readout(); draw(); });
   range.addEventListener('input', () => goTo(first() + +range.value));
-  $('#play').onclick = () => playing ? (stop(), goTo(Math.round(now), true)) : play();
+  $('#play').onclick = () => { touch(); return playing ? (stop(), goTo(Math.round(now), true)) : play(); };
   $('#back').onclick = () => stepBy(-1); $('#fwd').onclick = () => stepBy(1);
   $$('#views button').forEach((b, i) => b.onclick = () => setView(i));
+  const home = () => (innerWidth <= 860 ? $('.ctl') : $('#stage')).append($('#signs')); home(); addEventListener('resize', home); setTimeout(signs.load, 1200);
   new ResizeObserver(draw).observe(box); addEventListener('resize', draw);
   onChange(w => { if (!f || w === 'lead') return; head(); say(); button(); draw(); });
 }

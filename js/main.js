@@ -1,10 +1,10 @@
-import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=a9dd7dc9';
-import * as replay from './replay.js?v=a9dd7dc9';
-import * as score from './score.js?v=a9dd7dc9';
-import * as days from './days.js?v=a9dd7dc9';
-import * as battery from './battery.js?v=a9dd7dc9';
-import * as tools from './tools.js?v=a9dd7dc9';
-import * as dock from './dock.js?v=a9dd7dc9';
+import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=6e43b49a';
+import * as replay from './replay.js?v=6e43b49a';
+import * as score from './score.js?v=6e43b49a';
+import * as days from './days.js?v=6e43b49a';
+import * as battery from './battery.js?v=6e43b49a';
+import * as tools from './tools.js?v=6e43b49a';
+import * as dock from './dock.js?v=6e43b49a';
 
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {

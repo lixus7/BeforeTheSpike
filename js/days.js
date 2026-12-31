@@ -1,7 +1,7 @@
 // The calendar: every day that can be replayed, coloured by what happened and who said so at the chosen lead.
-import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, loadMonth, onChange, lang } from './core.js?v=a9dd7dc9';
-import { tip } from './tip.js?v=a9dd7dc9';
-import { bring } from './dock.js?v=a9dd7dc9';
+import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, falseO, loadMonth, onChange, lang } from './core.js?v=6e43b49a';
+import { tip } from './tip.js?v=6e43b49a';
+import { bring } from './dock.js?v=6e43b49a';
 let open;
 const k = () => K.leads[lead.i];
 export function init(onOpen) {
@@ -13,14 +13,14 @@ export function init(onOpen) {
   $$('#cal [data-d]').forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
   onChange(update); update();
 }
-const words = d => `<b>${shortDate(d.d)}</b><br>${d.sp.length ? d.sp.map(s => `${hm(s.s)} ${money(s.p)}. ${t('f_' + (who(s, k()) || 'n'))}`).join('<br>') : t('quiet_sub', { p: money(d.top) }) + (d.fo[lead.i] === '1' ? '<br>' + t('lg_fo') : '') + (d.fa[lead.i] === '1' ? '<br>' + t('lg_fa') : '')}`;
+const words = d => `<b>${shortDate(d.d)}</b><br>${d.sp.length ? d.sp.map(s => `${hm(s.s)} ${money(s.p)}. ${t('f_' + (who(s, k()) || 'n'))}`).join('<br>') : t('quiet_sub', { p: money(d.top) }) + (falseO(d)[lead.i] === '1' ? '<br>' + t('lg_fo') : '') + (d.fa[lead.i] === '1' ? '<br>' + t('lg_fa') : '')}`;
 function update() {
   $('#days_p').innerHTML = t('days_p', { h: `<b>${$('.lead_now').textContent}</b>` });
   $$('#cal h3').forEach(h => { h.textContent = monthName(h.dataset.m); });
   $$('#cal [data-d]').forEach(b => {
     const d = K.byDay.get(b.dataset.d); let o = '', a = '';
     if (d.sp.length) { const n = s => d.sp.filter(x => who(x, k()).includes(s)).length; o = n('o') === d.sp.length ? 'all' : n('o') ? 'some' : ''; a = n('a') === d.sp.length ? 'all' : n('a') ? 'some' : ''; }
-    else { o = d.fo[lead.i] === '1' ? 'false' : ''; a = d.fa[lead.i] === '1' ? 'false' : ''; }
+    else { o = falseO(d)[lead.i] === '1' ? 'false' : ''; a = d.fa[lead.i] === '1' ? 'false' : ''; }
     b.dataset.o = o; b.dataset.a = a; b.setAttribute('aria-label', words(d).replace(/<br>/g, '. ').replace(/<[^>]+>/g, ''));
   });
 }

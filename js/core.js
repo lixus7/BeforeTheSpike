@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=a9dd7dc9';
+import { TEXT } from './i18n.js?v=6e43b49a';
 
 export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
 export const LINE = 300;                                      // a spike is a half hour above this
@@ -14,7 +14,7 @@ function put(m, a) {
   a.forEach((v, i) => { if (v) RA.set(m.s + i, v); });
 }
 export async function loadCore() {
-  K = await (await fetch(new URL('core.json' + ver, root))).json();
+  const [core, dial] = await Promise.all(['core.json', 'dial.json'].map(async f => (await fetch(new URL(f + ver, root))).json())); K = core; K.dial = dial; bold.i = dial.live;
   K.hi.forEach(h => put(h, h.a_));
   K.sp = K.spikes.map(([s, n, p, o, a, late], i) => ({ i, s, n, p, o, a, late, d: dayOf(s) }));
   K.byDay = new Map(K.days.map(([d, s, n, top, fo, fa]) => [d, { d, s, n, top, fo, fa, sp: K.sp.filter(x => x.s >= s && x.s < s + n) }]));
@@ -103,4 +103,9 @@ export function stretches(run, r) {
 // leads of the ten check points, in half hours
 export const lead = { i: 5 };
 export function setLead(i) { lead.i = clamp(i, 0, K.leads.length - 1); changed('lead'); }
-export const who = (sp, k) => (sp.o[k - 1] === '1' ? 'o' : '') + (sp.a[k - 1] === '1' ? 'a' : '');
+// how bold our marks are, six settings; the one that runs is K.dial.live. The other five are on file for June 2025 to August 2026
+export const bold = { i: 3 };
+export function setBold(i) { bold.i = clamp(i, 0, K.dial.levels.length - 1); changed('lead'); }
+const other = () => bold.i !== K.dial.live;
+export const falseO = d => other() && d.d <= '2026-08-09' ? K.dial.levels[bold.i].false[d.d] || '0000000000' : d.fo;
+export const who = (sp, k) => ((other() && !sp.late ? K.dial.levels[bold.i].seen[sp.i][K.leads.indexOf(k)] : sp.o[k - 1]) === '1' ? 'o' : '') + (sp.a[k - 1] === '1' ? 'a' : '');
