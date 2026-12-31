@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=95b17a00';
+import { TEXT } from './i18n.js?v=39244ea3';
 
 export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
 export const LINE = 300;                                      // a spike is a half hour above this
@@ -67,7 +67,7 @@ export function readColours() {
   for (const k of ['bg', 'ink', 'mut', 'line', 'soft', 'o', 'a', 'y', 'oni']) C[k] = s.getPropertyValue('--' + k).trim();
   C.dark = document.documentElement.dataset.theme === 'dark';
 }
-export const LAND = [.26, .15, .75];      // the real price is a solid grey shape: how dark it is up to the clock, after it, and at its rim
+export const LAND = [.26, .15];      // the real price is a solid grey shape: how dark it is up to the clock and after it
 export function setTheme(v, store = true) {
   document.documentElement.dataset.theme = v;
   if (store) try { localStorage.setItem('theme', v); } catch { }
