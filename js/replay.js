@@ -1,5 +1,5 @@
 // The main picture. One scene of all forecasts made before a spike, seen from the side (curves), at an angle (mountains) or from above (map).
-import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js';
+import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=f7b1af51';
 
 const BEFORE = 31, AFTER = 9;
 let f = null;                 // what is in focus: a first slot, n half hours, p top price, q quiet day, sp the spike

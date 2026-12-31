@@ -1,12 +1,12 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js';
+import { TEXT } from './i18n.js?v=f7b1af51';
 
 export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
 export const LINE = 300;                                      // a spike is a half hour above this
 export let K = null;
 const months = new Map();
-const root = new URL('../data/', import.meta.url);
+const root = new URL('../data/', import.meta.url), ver = new URL(import.meta.url).search;      // the version of this program goes to the data as well
 
 function put(m, a) {
   m.y.forEach((v, i) => { if (v != null) Y.set(m.s + i, v); });
@@ -14,7 +14,7 @@ function put(m, a) {
   a.forEach((v, i) => { if (v) RA.set(m.s + i, v); });
 }
 export async function loadCore() {
-  K = await (await fetch(new URL('core.json', root))).json();
+  K = await (await fetch(new URL('core.json' + ver, root))).json();
   K.hi.forEach(h => put(h, h.a_));
   K.sp = K.spikes.map(([s, n, p, o, a, late], i) => ({ i, s, n, p, o, a, late, d: dayOf(s) }));
   K.byDay = new Map(K.days.map(([d, s, n, top, fo, fa]) => [d, { d, s, n, top, fo, fa, sp: K.sp.filter(x => x.s >= s && x.s < s + n) }]));
@@ -22,7 +22,7 @@ export async function loadCore() {
 }
 export function loadMonth(d) {
   const m = d.slice(0, 7);
-  if (!months.has(m)) months.set(m, fetch(new URL(`m/${m}.json`, root)).then(r => { if (!r.ok) throw Error(m); return r.json(); }).then(j => put(j, j.a)).catch(e => { months.delete(m); throw e; }));
+  if (!months.has(m)) months.set(m, fetch(new URL(`m/${m}.json${ver}`, root)).then(r => { if (!r.ok) throw Error(m); return r.json(); }).then(j => put(j, j.a)).catch(e => { months.delete(m); throw e; }));
   return months.get(m);
 }
 

@@ -1,16 +1,16 @@
-import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf } from './core.js';
-import * as replay from './replay.js';
-import * as score from './score.js';
-import * as days from './days.js';
-import * as battery from './battery.js';
-import * as tools from './tools.js';
+import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=f7b1af51';
+import * as replay from './replay.js?v=f7b1af51';
+import * as score from './score.js?v=f7b1af51';
+import * as days from './days.js?v=f7b1af51';
+import * as battery from './battery.js?v=f7b1af51';
+import * as tools from './tools.js?v=f7b1af51';
 
 const up = () => $('#replay').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {
   let cell = sp.s;
   if (!sp.q && sp.n > 1) {
-    const { loadMonth } = await import('./core.js'); try { await loadMonth(sp.d); } catch { }
+    try { await loadMonth(sp.d); } catch { }
     const on = (S, s) => S.get(s + 1 - k)?.[k - 1] > LINE, A = Array.from({ length: sp.n }, (_, i) => sp.s + i), o = A.some(s => on(RO, s)), a = A.some(s => on(RA, s));
     cell = A.find(s => on(RO, s) === o && on(RA, s) === a) ?? sp.s;
   }
