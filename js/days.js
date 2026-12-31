@@ -1,7 +1,7 @@
 // The calendar: every day that can be replayed, coloured by what happened and who said so at the chosen lead.
-import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, falseO, loadMonth, onChange, lang } from './core.js?v=6e43b49a';
-import { tip } from './tip.js?v=6e43b49a';
-import { bring } from './dock.js?v=6e43b49a';
+import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, falseO, loadMonth, onChange, lang } from './core.js?v=344f04e1';
+import { tip } from './tip.js?v=344f04e1';
+import { bring } from './dock.js?v=344f04e1';
 let open;
 const k = () => K.leads[lead.i];
 export function init(onOpen) {

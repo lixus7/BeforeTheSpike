@@ -11,20 +11,20 @@
 <meta property="og:url" content="https://lixus7.github.io/BeforeTheSpike/">
 <meta property="og:image" content="https://lixus7.github.io/BeforeTheSpike/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="logo/icon.png?v=6e43b49a" type="image/png">
+<link rel="icon" href="logo/icon.png?v=344f04e1" type="image/png">
 <link rel="preload" href="fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/core.json?v=6e43b49a" as="fetch" crossorigin><link rel="preload" href="data/dial.json?v=6e43b49a" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/core.js?v=6e43b49a"><link rel="modulepreload" href="js/i18n.js?v=6e43b49a"><link rel="modulepreload" href="js/replay.js?v=6e43b49a"><link rel="modulepreload" href="js/score.js?v=6e43b49a"><link rel="modulepreload" href="js/days.js?v=6e43b49a"><link rel="modulepreload" href="js/battery.js?v=6e43b49a"><link rel="modulepreload" href="js/tools.js?v=6e43b49a"><link rel="modulepreload" href="js/tip.js?v=6e43b49a"><link rel="modulepreload" href="js/dock.js?v=6e43b49a"><link rel="modulepreload" href="js/signs.js?v=6e43b49a">
-<link rel="stylesheet" href="css/style.css?v=6e43b49a">
+<link rel="preload" href="data/core.json?v=344f04e1" as="fetch" crossorigin><link rel="preload" href="data/dial.json?v=344f04e1" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/core.js?v=344f04e1"><link rel="modulepreload" href="js/i18n.js?v=344f04e1"><link rel="modulepreload" href="js/replay.js?v=344f04e1"><link rel="modulepreload" href="js/score.js?v=344f04e1"><link rel="modulepreload" href="js/days.js?v=344f04e1"><link rel="modulepreload" href="js/battery.js?v=344f04e1"><link rel="modulepreload" href="js/tools.js?v=344f04e1"><link rel="modulepreload" href="js/tip.js?v=344f04e1"><link rel="modulepreload" href="js/dock.js?v=344f04e1"><link rel="modulepreload" href="js/signs.js?v=344f04e1"><link rel="modulepreload" href="js/bend.js?v=344f04e1"><link rel="modulepreload" href="js/toy.js?v=344f04e1">
+<link rel="stylesheet" href="css/style.css?v=344f04e1">
 <script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<script type="module" src="js/main.js?v=6e43b49a"></script>
+<script type="module" src="js/main.js?v=344f04e1"></script>
 </head>
 <body>
 <a class="skip" href="#play" data-t="skip">Skip to the replay</a>
 <header class="top">
-  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=6e43b49a" width="40" height="36" alt=""><img src="logo/words.png?v=6e43b49a" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
-  <nav><a href="#replay" data-t="nav_replay">Replay</a><a href="#score" data-t="nav_score">Score</a><a href="#days" data-t="nav_days">Every day</a><a href="#battery" data-t="nav_game">Battery game</a><a href="#trust" data-t="nav_trust">Trust it?</a><a href="#about" data-t="nav_about">About</a></nav>
+  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=344f04e1" width="40" height="36" alt=""><img src="logo/words.png?v=344f04e1" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
+  <nav><a href="#replay" data-t="nav_replay">Replay</a><a href="#score" data-t="nav_score">Score</a><a href="#days" data-t="nav_days">Every day</a><a href="#battery" data-t="nav_game">Battery game</a><a href="#bend" data-t="nav_bend">What if?</a><a href="#trust" data-t="nav_trust">Trust it?</a><a href="#about" data-t="nav_about">About</a></nav>
   <div class="set"><button id="lang" data-t="lang">中文</button><button id="theme" data-ta="theme" aria-label="Dark or light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
 </header>
 <main>
@@ -89,6 +89,22 @@
   <h3 class="sub" data-t="acc_h"></h3><p class="intro" data-t="acc_p"></p><div id="acc"></div>
 </section>
 
+<section id="bend">
+  <h2 data-t="bend_h">Bend a day until it spikes</h2><p class="intro" data-t="bend_p"></p>
+  <div class="bd"><div class="bd_l">
+    <p class="bd_pick"><label for="bd_day" data-t="bd_day"></label><select id="bd_day"></select></p>
+    <div class="turn"><label for="bd_demand"><b data-t="bd_heat"></b><em id="bd_p_demand"></em><span id="bd_v_demand"></span></label><input type="range" id="bd_demand" min="0" max="3000" step="100"></div>
+    <div class="turn"><label for="bd_vic"><b data-t="bd_line"></b><em id="bd_p_vic"></em><span id="bd_v_vic"></span></label><input type="range" id="bd_vic" min="0" max="1500" step="50"></div>
+    <div class="turn"><p class="tl"><b data-t="bd_trip"></b><em id="bd_p_plant"></em></p><button id="bd_plant" class="sw" aria-pressed="false"><i></i><span></span></button></div>
+    <div class="turn"><p class="tl"><b data-t="bd_qprice"></b><em id="bd_p_qld"></em></p><div id="bd_qld" class="seg" role="group" data-ta="bd_qprice"><button></button><button></button><button></button><button></button></div></div>
+  </div><div class="bd_r">
+    <div class="bd_top"><b id="bd_num" class="big-n">0%</b><div><p id="bd_when"></p><p id="bd_was"></p><p id="bd_said"></p></div><div class="bd_mw"><i id="bd_tank"></i><p id="bd_mw"></p></div></div>
+    <canvas id="bd_cv" role="img"></canvas></div>
+    <p class="bd_f"><button id="bd_truth" aria-pressed="false" data-t="bd_truth"></button><button id="bd_reset" data-t="bd_reset"></button><span id="bd_real"></span></p>
+  </div>
+  <p class="note"><span data-t="bd_note"></span> <a href="https://github.com/lixus7/BeforeTheSpike/blob/gh-pages/js/toy.js" data-t="bd_src"></a></p>
+</section>
+
 <section id="trust">
   <h2 data-t="trust_h">AEMO says a spike is coming. Believe it?</h2><p class="intro" data-t="trust_p"></p>
   <div class="t_top"><p><b id="t_word"></b><span id="t_count"></span><i id="t_bar"></i></p><div class="ticks mini" id="ticks3"></div></div>
@@ -101,7 +117,7 @@
 <dl><div><dt data-t="ab1_h"></dt><dd id="ab1"></dd></div><div><dt data-t="ab2_h"></dt><dd data-t="ab2"></dd></div><div><dt data-t="ab3_h"></dt><dd data-t="ab3"></dd></div><div><dt data-t="ab4_h"></dt><dd data-t="ab4"></dd></div><div><dt data-t="ab5_h"></dt><dd data-t="ab5"></dd></div><div class="keys"><dt data-t="ab6_h"></dt><dd data-t="ab6"></dd></div></dl></section>
 </main>
 <div id="dock" role="region" data-ta="dock" aria-label="Replay" hidden><div class="dock_bar"><button id="dock_up" data-t="dock_up"></button><button id="dock_x" data-ta="dock_x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></div><div id="dock_in"></div></div>
-<footer><img class="dcfull" src="logo/data-cruiser.png?v=6e43b49a" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
+<footer><img class="dcfull" src="logo/data-cruiser.png?v=344f04e1" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
 <noscript><p style="padding:40px">This page needs JavaScript.</p></noscript>
 </body>
 </html>
