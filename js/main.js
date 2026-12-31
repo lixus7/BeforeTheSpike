@@ -1,11 +1,11 @@
-import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=f7b1af51';
-import * as replay from './replay.js?v=f7b1af51';
-import * as score from './score.js?v=f7b1af51';
-import * as days from './days.js?v=f7b1af51';
-import * as battery from './battery.js?v=f7b1af51';
-import * as tools from './tools.js?v=f7b1af51';
+import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=a9dd7dc9';
+import * as replay from './replay.js?v=a9dd7dc9';
+import * as score from './score.js?v=a9dd7dc9';
+import * as days from './days.js?v=a9dd7dc9';
+import * as battery from './battery.js?v=a9dd7dc9';
+import * as tools from './tools.js?v=a9dd7dc9';
+import * as dock from './dock.js?v=a9dd7dc9';
 
-const up = () => $('#replay').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {
   let cell = sp.s;
@@ -14,7 +14,7 @@ async function open(sp, k = 32) {
     const on = (S, s) => S.get(s + 1 - k)?.[k - 1] > LINE, A = Array.from({ length: sp.n }, (_, i) => sp.s + i), o = A.some(s => on(RO, s)), a = A.some(s => on(RA, s));
     cell = A.find(s => on(RO, s) === o && on(RA, s) === a) ?? sp.s;
   }
-  up(); replay.show(focusOf(sp), sp.q ? k : Math.min(32, Math.max(sp.s - cell + k, 2 - sp.n)), { still: true });
+  dock.bring(); replay.show(focusOf(sp), sp.q ? k : Math.min(32, Math.max(sp.s - cell + k, 2 - sp.n)), { still: true });
 }
 const focusOf = sp => sp.q ? sp : { a: sp.s, n: sp.n, p: sp.p, d: sp.d, q: 0, sp };
 
@@ -23,7 +23,7 @@ const HI = [];
 function film() {
   $('#film').innerHTML = K.hi.map((h, i) => `<button class="pick" data-i="${i}" data-a="${h.a}" aria-pressed="false"><canvas></canvas><b></b><span></span></button>`).join('');
   K.hi.forEach((h, i) => { const sp = K.sp.find(s => s.s === h.a), d = dayOf(h.a); HI[i] = sp ? focusOf(sp) : { a: h.a, n: 1, p: K.byDay.get(d).top, q: 1, d }; });
-  $('#film').addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) { up(); replay.show(HI[+b.dataset.i], 32, { play: true }); } });
+  $('#film').addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) { dock.bring(); replay.show(HI[+b.dataset.i], 32, { play: true }); } });
 }
 function thumbs() {
   $$('.pick').forEach((b, i) => {
@@ -45,12 +45,12 @@ async function boot() {
   setTheme(th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), false);
   $('#lang').onclick = () => setLang(document.documentElement.lang === 'en' ? 'zh' : 'en'); $('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   await Promise.all([loadCore(), document.fonts.load('900 40px Sofia'), document.fonts.load('700 16px Schibsted')]);
-  setLang(l === 'zh' ? 'zh' : 'en'); replay.init(); film();
+  setLang(l === 'zh' ? 'zh' : 'en'); replay.init(); dock.init(); film();
   onChange(w => { if (w !== 'lead') { words(); thumbs(); } }); words(); thumbs();
   $('#prev').onclick = () => flip(-1); $('#next').onclick = () => flip(1);
   $('#share').onclick = async () => { replay.mark(); const b = $('#share'); try { await navigator.clipboard.writeText(location.href); b.textContent = t('copied'); } catch { prompt('', location.href); } setTimeout(() => { b.textContent = t('share'); }, 1600); };
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select, textarea, input[type=text]')) return; const inPlay = $('#replay').getBoundingClientRect().bottom > innerHeight * .35; if (!inPlay) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select, textarea, input[type=text]')) return; if (!dock.inView()) return;
     const onButton = e.target.closest('button, a, summary, input');
     const f = { ArrowLeft: () => replay.stepBy(-1), ArrowRight: () => replay.stepBy(1), ' ': () => $('#play').click(), n: () => flip(1), p: () => flip(-1), 1: () => replay.setView(0), 2: () => replay.setView(1), 3: () => replay.setView(2) }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!f || (e.key === ' ' && onButton) || (e.key.startsWith('Arrow') && e.target.closest('input[type=range]'))) return; e.preventDefault(); f();
@@ -59,7 +59,7 @@ async function boot() {
   if (m && K.byDay.has(m[1])) { const d = K.byDay.get(m[1]), k = Math.max(-11, Math.min(32, Math.round(2 * (m[3] ?? 16)))), sp = d.sp.find(s => hm(s.s) === m[2]) || d.sp[0]; await replay.show(sp ? focusOf(sp) : await days.quietFocus(m[1]), k, { still: true }); done = true; }
   if (!done) replay.show(HI[0], 32, { hash: false });
   document.documentElement.classList.add('ready');
-  score.init(open); days.init(open); battery.init(); tools.init(open);
+  score.init(open); days.init(open); battery.init(); tools.init(open); dock.here(replay.state().f || HI[0]);
   if (!done && !calm()) setTimeout(() => { const s = replay.state(); if (!s.playing && s.now === s.f.a - 31 && scrollY < 200 && !document.hidden && s.f === HI[0]) replay.play(); }, 1800);
 }
 window.__demo = { replay, open, get K() { return K; }, setLead, setLang, setTheme, battery, Y, RO, RA };

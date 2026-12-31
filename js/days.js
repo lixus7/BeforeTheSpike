@@ -1,7 +1,7 @@
 // The calendar: every day that can be replayed, coloured by what happened and who said so at the chosen lead.
-import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, loadMonth, onChange, lang } from './core.js?v=f7b1af51';
-import { tip } from './tip.js?v=f7b1af51';
-import { spikeName } from './score.js?v=f7b1af51';
+import { K, Y, RO, RA, LINE, $, $$, t, hm, shortDate, monthName, money, lead, who, loadMonth, onChange, lang } from './core.js?v=a9dd7dc9';
+import { tip } from './tip.js?v=a9dd7dc9';
+import { bring } from './dock.js?v=a9dd7dc9';
 let open;
 const k = () => K.leads[lead.i];
 export function init(onOpen) {
@@ -33,7 +33,7 @@ export async function quietFocus(day) {
   return { a: a ?? d.s + 36, n: 1, p: d.top, q: 1, d: day };
 }
 export async function openDay(day) {
-  const d = K.byDay.get(day);
+  const d = K.byDay.get(day); bring();      // the panel comes at once, the day may still have to be fetched
   if (d.sp.length) { const r = s => [{ o: 3, oa: 2, n: 1, a: 0 }[who(s, k()) || 'n'], s.p]; const s = [...d.sp].sort((x, y) => r(y)[0] - r(x)[0] || r(y)[1] - r(x)[1])[0]; open(s, k()); }
   else open(await quietFocus(day), k());
 }

@@ -1,5 +1,5 @@
 // The main picture. One scene of all forecasts made before a spike, seen from the side (curves), at an angle (mountains) or from above (map).
-import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=f7b1af51';
+import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=a9dd7dc9';
 
 const BEFORE = 31, AFTER = 9;
 let f = null;                 // what is in focus: a first slot, n half hours, p top price, q quiet day, sp the spike
@@ -69,10 +69,11 @@ function readout() {
 }
 
 // ---- drawing
+export const redraw = () => { if (f) { cancelAnimationFrame(raf); paint(); } };
 function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
 function geometry(w, h) {
   const b = box.getBoundingClientRect(), c = cv.getBoundingClientRect(), y0 = b.top - c.top, y1 = b.bottom - c.top;
-  const small = w <= 860, L = small ? 12 : 40, R = w - (small ? 12 : 40);
+  const small = w <= 860, x0 = b.left - c.left, L = x0 + (small ? 12 : x0 > 40 ? 0 : 40), R = w - (small ? 12 : 40);
   return { w, h, y0, y1, L, R, small, X: s => L + (s - s0()) / (s1() - s0()) * (R - L) };
 }
 export let G = null;
@@ -83,7 +84,7 @@ function paint() {
   const { X, y0, y1, L, R, small } = G, th = tilt * Math.PI / 2, sn = Math.sin(th), cs = Math.cos(th), q = clamp(tilt * 2.8, 0, 1), H = y1 - y0, r = Math.floor(now + 1e-6), fr = ease(clamp((now - r - .45) / .55, 0, 1));
   const cw = X(1) - X(0), F = `600 ${small ? 11 : 13}px ${FONT()}`;
   // the yellow column: this is when it really happened
-  if (!f.q) { g.fillStyle = C.y; g.globalAlpha = lerp(1, small ? .25 : .16, q); const yt = small || X(f.a) < clear ? y0 - 16 : 0; g.fillRect(X(f.a), yt, cw * f.n, y1 - yt); g.globalAlpha = 1; }
+  if (!f.q) { g.fillStyle = C.y; g.globalAlpha = lerp(1, small ? .25 : .16, q); const yt = small || X(f.a) < clear || cv.closest('.docked') ? y0 - 16 : 0; g.fillRect(X(f.a), yt, cw * f.n, y1 - yt); g.globalAlpha = 1; }
   if (q < 1) {                                     // price lines
     g.font = F; g.textBaseline = 'alphabetic'; g.globalAlpha = 1 - q;
     for (const p of Yh.ticks) {

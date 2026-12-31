@@ -11,24 +11,24 @@
 <meta property="og:url" content="https://lixus7.github.io/BeforeTheSpike/">
 <meta property="og:image" content="https://lixus7.github.io/BeforeTheSpike/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="logo/icon.png?v=f7b1af51" type="image/png">
+<link rel="icon" href="logo/icon.png?v=a9dd7dc9" type="image/png">
 <link rel="preload" href="fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/core.json?v=f7b1af51" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/core.js?v=f7b1af51"><link rel="modulepreload" href="js/i18n.js?v=f7b1af51"><link rel="modulepreload" href="js/replay.js?v=f7b1af51"><link rel="modulepreload" href="js/score.js?v=f7b1af51"><link rel="modulepreload" href="js/days.js?v=f7b1af51"><link rel="modulepreload" href="js/battery.js?v=f7b1af51"><link rel="modulepreload" href="js/tools.js?v=f7b1af51"><link rel="modulepreload" href="js/tip.js?v=f7b1af51">
-<link rel="stylesheet" href="css/style.css?v=f7b1af51">
+<link rel="preload" href="data/core.json?v=a9dd7dc9" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/core.js?v=a9dd7dc9"><link rel="modulepreload" href="js/i18n.js?v=a9dd7dc9"><link rel="modulepreload" href="js/replay.js?v=a9dd7dc9"><link rel="modulepreload" href="js/score.js?v=a9dd7dc9"><link rel="modulepreload" href="js/days.js?v=a9dd7dc9"><link rel="modulepreload" href="js/battery.js?v=a9dd7dc9"><link rel="modulepreload" href="js/tools.js?v=a9dd7dc9"><link rel="modulepreload" href="js/tip.js?v=a9dd7dc9"><link rel="modulepreload" href="js/dock.js?v=a9dd7dc9">
+<link rel="stylesheet" href="css/style.css?v=a9dd7dc9">
 <script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<script type="module" src="js/main.js?v=f7b1af51"></script>
+<script type="module" src="js/main.js?v=a9dd7dc9"></script>
 </head>
 <body>
 <a class="skip" href="#play" data-t="skip">Skip to the replay</a>
 <header class="top">
-  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=f7b1af51" width="40" height="36" alt=""><img src="logo/words.png?v=f7b1af51" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
+  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=a9dd7dc9" width="40" height="36" alt=""><img src="logo/words.png?v=a9dd7dc9" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
   <nav><a href="#replay" data-t="nav_replay">Replay</a><a href="#score" data-t="nav_score">Score</a><a href="#days" data-t="nav_days">Every day</a><a href="#battery" data-t="nav_game">Battery game</a><a href="#trust" data-t="nav_trust">Trust it?</a><a href="#about" data-t="nav_about">About</a></nav>
   <div class="set"><button id="lang" data-t="lang">中文</button><button id="theme" data-ta="theme" aria-label="Dark or light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
 </header>
 <main>
-<section id="replay" class="stage"><div id="stage">
+<section id="replay" class="stage"><div id="slot"><div id="player"><div id="stage">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="head">
     <h1 data-t="h1">Who saw <br>it coming?</h1>
@@ -50,6 +50,7 @@
   <div class="views"><div id="views" class="seg" role="group" data-ta="view" aria-label="Camera angle"><button aria-pressed="true"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 12h7V9h6V3h4v8h5" /></svg><span data-t="v0">Curves</span></button><button aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 5h6V2h3v3h5M3 9h8V5h3v4h7M1 14h10V9h4v5h8"/></svg><span data-t="v1">Mountains</span></button><button aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 2h16M3 6h16M5 10h16M7 14h16"/></svg><span data-t="v2">Map</span></button></div><p id="view_note"></p></div>
   <div class="btns end"><button id="prev" data-t="prev">Previous spike</button><button id="next" data-t="next">Next spike</button><button id="share" data-t="share">Copy link</button></div>
 </div>
+</div></div>
 <p class="leadin" id="lead_in"></p>
 <h2 class="small" data-t="pick">Start with one of these</h2>
 <div id="film"></div>
@@ -97,7 +98,8 @@
 <section id="about"><h2 data-t="about_h">What you are looking at</h2>
 <dl><div><dt data-t="ab1_h"></dt><dd id="ab1"></dd></div><div><dt data-t="ab2_h"></dt><dd data-t="ab2"></dd></div><div><dt data-t="ab3_h"></dt><dd data-t="ab3"></dd></div><div><dt data-t="ab4_h"></dt><dd data-t="ab4"></dd></div><div><dt data-t="ab5_h"></dt><dd data-t="ab5"></dd></div><div class="keys"><dt data-t="ab6_h"></dt><dd data-t="ab6"></dd></div></dl></section>
 </main>
-<footer><img class="dcfull" src="logo/data-cruiser.png?v=f7b1af51" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
+<div id="dock" role="region" data-ta="dock" aria-label="Replay" hidden><div class="dock_bar"><button id="dock_up" data-t="dock_up"></button><button id="dock_x" data-ta="dock_x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></div><div id="dock_in"></div></div>
+<footer><img class="dcfull" src="logo/data-cruiser.png?v=a9dd7dc9" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
 <noscript><p style="padding:40px">This page needs JavaScript.</p></noscript>
 </body>
 </html>
