@@ -226,7 +226,7 @@ function sweep() { if (calm()) { now = last(); say(); draw(); return; } const fr
 export function setView(v) {
   view = v; $$('#views button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === v))); $('#view_note').textContent = t(`v${v}_note`); hint = false;
   const from = tilt, to = [0, .4, 1][v], fromN = now, toN = v > 0 && now < last() ? last() : now; stop();
-  if (calm()) { tilt = to; now = toN; say(); draw(); return; }
+  if (calm()) { tilt = to; now = toN; say(); button(); draw(); return; }
   let t0 = null; const go = ts => { t0 ??= ts; const q = clamp((ts - t0) / 1100, 0, 1); tilt = lerp(from, to, ease(q)); now = lerp(fromN, toN, clamp((ts - t0) / 1700, 0, 1)); paint(); if (ts - t0 < 1700) tween = requestAnimationFrame(go); else { tilt = to; now = toN; say(); draw(); mark(); button(); } }; tween = requestAnimationFrame(go);
 }
 
