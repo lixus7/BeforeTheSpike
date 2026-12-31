@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=344f04e1';
+import { TEXT } from './i18n.js?v=95b17a00';
 
 export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
 export const LINE = 300;                                      // a spike is a half hour above this
@@ -36,7 +36,8 @@ function parts(s) {
 }
 export const hm = s => { const p = parts(s); return p.hour + ':' + p.minute; };
 export const dayOf = s => { const p = parts(s); return `${p.year}-${p.month}-${p.day}`; };
-export const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', weekday: lang === 'zh' ? 'long' : 'short', day: 'numeric', month: lang === 'zh' ? 'long' : 'short', year: 'numeric' });
+export const bigDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', day: 'numeric', month: lang === 'zh' ? 'long' : 'short', year: 'numeric' });
+export const weekday = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', weekday: 'short' });
 export const shortDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 export const monthName = (m, y = true) => new Date(m + '-15T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', month: lang === 'zh' ? 'long' : 'short', ...(y ? { year: 'numeric' } : {}) });
 export const money = v => (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-AU');
@@ -66,6 +67,7 @@ export function readColours() {
   for (const k of ['bg', 'ink', 'mut', 'line', 'soft', 'o', 'a', 'y', 'oni']) C[k] = s.getPropertyValue('--' + k).trim();
   C.dark = document.documentElement.dataset.theme === 'dark';
 }
+export const LAND = [.26, .15, .75];      // the real price is a solid grey shape: how dark it is up to the clock, after it, and at its rim
 export function setTheme(v, store = true) {
   document.documentElement.dataset.theme = v;
   if (store) try { localStorage.setItem('theme', v); } catch { }

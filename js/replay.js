@@ -1,6 +1,6 @@
 // The main picture. One scene of all forecasts made before a spike, seen from the side (curves), at an angle (mountains) or from above (map).
-import { K, Y, RO, RA, C, LINE, $, $$, t, hm, longDate, money, hours, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=344f04e1';
-import * as signs from './signs.js?v=344f04e1';
+import { K, Y, RO, RA, C, LAND, LINE, $, $$, t, hm, bigDate, weekday, money, hours, dayOf, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=95b17a00';
+import * as signs from './signs.js?v=95b17a00';
 
 const BEFORE = 31, AFTER = 9;
 let f = null;                 // what is in focus: a first slot, n half hours, p top price, q quiet day, sp the spike
@@ -43,7 +43,7 @@ const leadNow = () => f.a + 1 - Math.round(now);
 
 // ---- words
 function head() {
-  $('#what').textContent = f.q ? t('quiet_h', { d: longDate(f.d) }) : t('spike_h', { d: longDate(f.d), t: hm(f.a) });
+  $('#day').textContent = bigDate(f.d); $('#what').textContent = f.q ? t('quiet_h') : t('spike_h', { t: hm(f.a) });
   $('#what_sub').textContent = f.q ? t('quiet_sub', { p: money(f.p) }) : t('spike_sub', { p: money(f.p), len: f.n < 3 ? t('len' + f.n) : t('lenn', { h: hours(f.n) }) });
   $('#lane_q').textContent = t(f.q ? 'lane_q' : 'lane'); $('#view_note').textContent = t(`v${view}_note`);
 }
@@ -51,7 +51,7 @@ const aheadText = k => k <= 0 ? t('during') : k === 1 ? t('ahead05') : k === 2 ?
 const span = ([a, b]) => a === b ? hm(a) : `${hm(a)}–${hm(b + 1)}`;
 function say() {
   const r = Math.round(now), k = f.a + 1 - r;
-  $('#clock').textContent = hm(r); $('#ahead').textContent = f.q ? '' : aheadText(k);
+  $('#clock').textContent = dayOf(r) < f.d ? t('eve', { t: hm(r) }) : `${weekday(f.d)} ${hm(r)}`; $('#ahead').textContent = f.q ? '' : aheadText(k);
   const words = [];
   for (const [n, S] of [['o', RO], ['a', RA]]) {
     const L = stretches(r, S.get(r)), e = $('#says_' + n), meet = L.find(x => !f.q && x[0] <= f.a + f.n - 1 && x[1] >= f.a), x = meet || L[0];
@@ -75,7 +75,8 @@ function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint);
 function geometry(w, h) {
   const b = box.getBoundingClientRect(), c = cv.getBoundingClientRect(), y0 = b.top - c.top, y1 = b.bottom - c.top;
   const small = w <= 860, x0 = b.left - c.left, L = x0 + (small ? 12 : x0 > 40 ? 0 : 40), R = b.right - c.left - (small ? 12 : b.right < c.right - 40 ? 0 : 40);
-  return { w, h, y0, y1, L, R, small, X: s => L + (s - s0()) / (s1() - s0()) * (R - L) };
+  const E = R - (small ? 38 : 50);      // the curves end here, the prices of the scale stand to the right
+  return { w, h, y0, y1, L, R, small, X: s => L + (s - s0()) / (s1() - s0()) * (E - L) };
 }
 export let G = null;
 const FAT = () => G.small ? 3 : 4.5;
@@ -98,15 +99,15 @@ function paint() {
     for (const p of Yh.ticks) { const y = y1 - Yh(p) * H - 5, w = p === LINE && !small ? t('line300') : '$' + p.toLocaleString('en-AU'); g.strokeText(w, R, y); g.fillStyle = p === LINE ? C.ink : C.mut; g.fillText(w, R, y); }
   };
   const gap = lerp(0, small ? 26 : 34, q), hh = lerp(H, (H - gap) / 2, q);
+  if (q < 1) land(g, y0, y1, H, 1 - q);
   g.save(); if (q === 0) { g.beginPath(); g.rect(0, y0 - (small ? 8 : 14), w, H + 60); g.clip(); }
   field(g, 'a', RA, y0 + lerp(0, hh + gap, q), hh); field(g, 'o', RO, y0, hh); g.restore();
   if (q < 1) {                                     // the side view: real price, then the two newest forecasts
     g.globalAlpha = 1 - q;
     g.save(); g.beginPath(); g.rect(0, y0 - (small ? 8 : 14), w, H + (small ? 10 : 17)); g.clip();
-    path(g, s => Y.get(s), r, s1(), y1, H); g.strokeStyle = C.dark ? '#6d7079' : '#b4b7bf'; g.lineWidth = small ? 1.6 : 2.2; g.stroke();
     for (const [n, S] of [['a', RA], ['o', RO]]) line(g, S, C[n], r, fr, y1, H);
     path(g, s => Y.get(s), s0(), r, y1, H, now); g.strokeStyle = C.ink; g.lineWidth = FAT(); g.lineJoin = 'miter'; g.stroke();
-    if (!f.q && C.dark) { g.save(); g.beginPath(); g.rect(X(f.a), 0, cw * f.n, y1); g.clip(); g.strokeStyle = '#0e0f12'; path(g, s => Y.get(s), s0(), r, y1, H, now); g.stroke(); path(g, s => Y.get(s), r, s1(), y1, H); g.lineWidth = 2.2; g.stroke(); g.restore(); }
+    if (!f.q && C.dark) { g.save(); g.beginPath(); g.rect(X(f.a), 0, cw * f.n, y1); g.clip(); g.strokeStyle = '#0e0f12'; path(g, s => Y.get(s), s0(), r, y1, H, now); g.stroke(); g.restore(); }
     g.restore(); numbers(); over(g, r, y0, F); g.globalAlpha = 1;
   }
   axis(g, r, F);
@@ -121,6 +122,23 @@ function over(g, r, y0, F) {
     if (p <= Yh.top || a >= s1()) continue; const V = S.get(r), j = V.indexOf(p), x = G.X(Math.min(r + j + .5, s1() - .5)); if (Math.abs(x - used) < 70) continue; used = x;
     g.fillStyle = C[n]; g.textAlign = x > G.R - 40 ? 'right' : 'center'; g.fillText('↑ ' + money(p), x, y0 - (G.small ? 11 : 17));
   }
+}
+// the real price, a solid shape: darker up to the clock, paler for what came next. Forecasts are lines, so the two never look alike
+function land(g, y0, y1, H, op) {
+  const { X, small, w } = G, x = X(now), real = s => Y.get(s), sp = !f.q, ys = [X(f.a), X(f.a + f.n) - X(f.a)];
+  const inside = on => { g.beginPath(); if (on) g.rect(ys[0], 0, ys[1], y1); else { g.rect(0, 0, ys[0], y1); g.rect(ys[0] + ys[1], 0, w, y1); } g.clip(); };
+  g.save(); g.globalAlpha = op; g.beginPath(); g.rect(0, y0 - 14, w, y1 - y0 + 14); g.clip();
+  for (const on of sp ? [false, true] : [false]) {      // on the yellow column the shape is dark in both themes
+    const ink = on ? '#101114' : C.ink; g.save(); if (sp) inside(on);
+    for (const [a, b, k] of [[0, x, LAND[0]], [x, w, LAND[1]]]) { g.save(); g.beginPath(); g.rect(a, 0, b - a, y1); g.clip(); shape(g, real, y1, H); g.fillStyle = fade(ink, on ? k * .7 : k); g.fill(); g.restore(); }
+    g.beginPath(); g.rect(x, 0, w - x, y1); g.clip(); path(g, real, s0(), s1(), y1, H); g.strokeStyle = fade(ink, LAND[2]); g.lineWidth = small ? 1.5 : 2; g.stroke(); g.restore();
+  }
+  g.restore();
+}
+function shape(g, val, base, H) {
+  const { X } = G; let up = false; g.beginPath();
+  for (let s = s0(); s < s1(); s++) { const v = val(s); if (v == null) { if (up) g.lineTo(X(s), base); up = false; continue; } const y = base - Yh(v) * H; if (!up) g.moveTo(X(s), base); g.lineTo(X(s), y); g.lineTo(X(s + 1), y); up = true; }
+  if (up) g.lineTo(X(s1()), base);
 }
 // one step line; the last half hour can be cut at `cut`
 function path(g, val, a, b, base, H, cut = Infinity) {
@@ -137,7 +155,7 @@ function line(g, S, col, r, fr, base, H) {
   // filled where it says spike
   const yl = base - Yh(LINE) * H; g.fillStyle = fade(col, C.dark ? .24 : .16);
   for (let s = r; s < s1(); s++) { const v = val(s); if (v > LINE && (f.q || s < f.a || s >= f.a + f.n)) { const y = base - Yh(v) * H; g.fillRect(X(s), y, X(s + 1) - X(s), yl - y); } }
-  path(g, val, r, s1(), base, H); g.strokeStyle = col; g.lineWidth = FAT(); g.stroke();
+  path(g, val, r, s1(), base, H); g.strokeStyle = C.bg; g.lineWidth = FAT() + (small ? 2 : 3); g.stroke(); g.strokeStyle = col; g.lineWidth = FAT(); g.stroke();
 }
 const up0 = v => clamp((Yh(Math.max(v, 0)) - Yh.zero) / (1 - Yh.zero), 0, 1) ** 1.5;      // the mountains are steeper than the curves
 // the stack of forecasts of one side. y: top of its lane, h: height of its lane
@@ -146,7 +164,7 @@ function field(g, n, S, y, h) {
   const Dp = h * sn / (sn + cs), Hp = h * cs / (sn + cs) * (tilt > 0 && tilt < 1 ? lerp(1, .92, q) : 1), thick = Dp / N, bend = .16 * Math.sin(2 * th), xc = lerp(L, R, .5);
   const xr = i => { const z = (N - 1 - i) / N, c = 1 - bend * z; return s => xc + (X(s) - xc) * c; };
   if (q === 0) {                                   // ghosts of the last few forecasts
-    for (let i = Math.max(first(), rn - 7); i < rn; i++) { path(g, s => S.get(i)?.[s - i], i, s1(), base, h); g.strokeStyle = fade(col, .06 + .05 * (i - rn + 7)); g.lineWidth = 1; g.stroke(); }
+    for (let i = Math.max(first(), rn - 4); i < rn; i++) { path(g, s => S.get(i)?.[s - i], rn, s1(), base, h); g.strokeStyle = fade(col, .12 + .07 * (i - rn + 4)); g.lineWidth = 1; g.stroke(); }
     return;
   }
   // floor
@@ -177,7 +195,7 @@ function field(g, n, S, y, h) {
   // the real price as the front wall
   const X1 = xr(N - 1), upto = f.a + f.n <= rn + 1 ? s1() : rn;
   if (cs > .05) {
-    for (let s = s0(); s < s1(); s++) { const v = Y.get(s); if (v == null) continue; const ph = up0(v) * Hp; g.fillStyle = v > LINE && !f.q && s >= f.a && s < f.a + f.n ? C.y : C.bg; g.globalAlpha = q * (s < rn || v > LINE ? 1 : .55); g.fillRect(X1(s), base - ph, X1(1) - X1(0) + .4, ph); }
+    for (let s = s0(); s < s1(); s++) { const v = Y.get(s); if (v == null) continue; const ph = up0(v) * Hp; g.fillStyle = v > LINE && !f.q && s >= f.a && s < f.a + f.n ? C.y : mix(C.bg, C.ink, LAND[0]); g.globalAlpha = q * (s < rn || v > LINE ? 1 : .55); g.fillRect(X1(s), base - ph, X1(1) - X1(0) + .4, ph); }
     g.globalAlpha = q * cs ** .3; g.beginPath(); let up = false; for (let s = s0(); s < s1(); s++) { const v = Y.get(s); if (v == null) { up = false; continue; } const yy = base - up0(v) * Hp; up ? g.lineTo(X1(s), yy) : g.moveTo(X1(s), yy); g.lineTo(X1(s + 1), yy); up = true; }
     g.strokeStyle = C.ink; g.lineWidth = small ? 2 : 3; g.stroke();
   }

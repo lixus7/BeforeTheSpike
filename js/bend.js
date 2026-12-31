@@ -1,6 +1,6 @@
 // Bend a day until it spikes: four things a visitor can change, and a small set of rules that answers at once. The rules are in toy.js.
-import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, calm, onChange, FONT } from './core.js?v=344f04e1';
-import { run } from './toy.js?v=344f04e1';
+import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, calm, onChange, FONT } from './core.js?v=95b17a00';
+import { run } from './toy.js?v=95b17a00';
 let cases = null, i = 0, turn = zero(), base = null, now = null, shown = [], truth = false, raf = 0, num = 0;
 function zero() { return { demand: 0, vic: 0, plant: 0, qld: 0 }; }
 const QLD = [0, 400, 1500, 12000];

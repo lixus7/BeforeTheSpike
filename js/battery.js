@@ -1,5 +1,5 @@
 // The battery game. You and two autopilots play by the same rules: decide first, then the half hour is priced.
-import { K, Y, RO, RA, C, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, loadMonth, onChange, FONT, lang } from './core.js?v=344f04e1';
+import { K, Y, RO, RA, C, LAND, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, mix, loadMonth, onChange, FONT, lang } from './core.js?v=95b17a00';
 const U = .025, CAP = 80, OUT = 20, IN = 17, EFF = .85;          // energy steps of 0.025 MWh: half an hour at 1 MW gives 20 out, or 17 in after losses
 const DAYS = [['2025-11-19', 'g_d3'], ['2026-02-06', 'g_d0'], ['2026-01-10', 'g_d2'], ['2025-06-26', 'g_d4'], ['2026-10-12', 'g_d1']];
 let D, side = 'o', i = 0, soc = 0, cash = 0, log = [], bots, best, done = false, hold = null, top = 400, day = DAYS[0][0], turn = 0;
@@ -30,7 +30,7 @@ async function start(d = day) {
   $('#g_date').textContent = shortDate(d); $$('#g_days button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === d))); $('#g_end').hidden = true; $('#g_btns').hidden = false; ui(); draw();
 }
 function move(a) {
-  if (done || !D) return; const s = D.s + i, y = Y.get(s);
+  if (done || !D || $('#game').classList.contains('wait')) return; const s = D.s + i, y = Y.get(s);
   if (y != null) {
     for (const [n, S] of [['o', RO], ['a', RA]]) { const b = bots[n], [e, c] = trade(plan(see(S, s, D.n - i), b.e), b.e, y); b.e = e; b.m += c; }
     const [e, c] = trade(a, soc, y); log.push(e === soc ? 0 : a); soc = e; cash += c;
@@ -54,7 +54,7 @@ function draw() {
   let hi = 400; for (let q = 0; q < i; q++) hi = Math.max(hi, Y.get(D.s + q) ?? 0); (r || []).forEach(v => { hi = Math.max(hi, v); }); top = hi * 1.06; const Yh = scale(top), X = q => L + q / D.n * (R - L), yy = v => base - Yh(Math.max(v, -40)) * H;
   g.font = `600 ${small ? 11 : 13}px ${FONT()}`; g.textAlign = 'left'; g.textBaseline = 'middle';
   for (const p of Yh.ticks) { g.strokeStyle = p === 300 ? C.ink : C.line; g.setLineDash(p === 300 ? [2, 4] : []); g.lineWidth = 1; g.beginPath(); g.moveTo(L, yy(p)); g.lineTo(R, yy(p)); g.stroke(); g.fillStyle = C.mut; g.fillText('$' + p.toLocaleString('en-AU'), R + 6, yy(p)); } g.setLineDash([]);
-  for (let q = 0; q < i; q++) { const v = Y.get(D.s + q); if (v > 300) { g.fillStyle = C.y; g.fillRect(X(q), yy(v), X(1) + .4, base - yy(v)); } }
+  for (let q = 0; q < i; q++) { const v = Y.get(D.s + q); if (v != null) { g.fillStyle = v > 300 ? C.y : mix(C.bg, C.ink, LAND[0]); g.fillRect(X(q), yy(v), X(1) + .4, base - yy(v)); } }
   const step = (f, a, b) => { g.beginPath(); let up = false; for (let q = a; q < b; q++) { const v = f(q); if (v == null) { up = false; continue; } up ? g.lineTo(X(q), yy(v)) : g.moveTo(X(q), yy(v)); g.lineTo(X(q + 1), yy(v)); up = true; } g.stroke(); };
   g.lineJoin = 'miter'; if (r) { r.forEach((v, j) => { if (v > 300) { g.fillStyle = fade(C[side], .2); g.fillRect(X(i + j), yy(v), X(1), yy(300) - yy(v)); } }); g.strokeStyle = C[side]; g.lineWidth = small ? 3 : 4; step(q => r[q - i], i, Math.min(D.n, i + 32)); }
   g.strokeStyle = C.ink; g.lineWidth = small ? 3 : 4; step(q => Y.get(D.s + q), 0, i);

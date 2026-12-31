@@ -1,6 +1,6 @@
 // How early do you want to know: all spikes as a skyline, counts at the chosen lead, two small charts, the list.
-import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang } from './core.js?v=344f04e1';
-import { tip } from './tip.js?v=344f04e1';
+import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang } from './core.js?v=95b17a00';
+import { tip } from './tip.js?v=95b17a00';
 let open, filter = 'all';
 const k = () => K.leads[lead.i], ORDER = () => K.leads.map((_, i) => K.leads.length - 1 - i);   // left is early, right is late, as in the replay
 const mean = v => (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1);

@@ -1,11 +1,11 @@
-import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=344f04e1';
-import * as replay from './replay.js?v=344f04e1';
-import * as score from './score.js?v=344f04e1';
-import * as days from './days.js?v=344f04e1';
-import * as battery from './battery.js?v=344f04e1';
-import * as tools from './tools.js?v=344f04e1';
-import * as dock from './dock.js?v=344f04e1';
-import * as bend from './bend.js?v=344f04e1';
+import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=95b17a00';
+import * as replay from './replay.js?v=95b17a00';
+import * as score from './score.js?v=95b17a00';
+import * as days from './days.js?v=95b17a00';
+import * as battery from './battery.js?v=95b17a00';
+import * as tools from './tools.js?v=95b17a00';
+import * as dock from './dock.js?v=95b17a00';
+import * as bend from './bend.js?v=95b17a00';
 
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {
