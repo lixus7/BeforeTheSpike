@@ -1,5 +1,5 @@
 // The battery game. You and two autopilots play by the same rules: decide first, then the half hour is priced.
-import { K, Y, RO, RA, C, LAND, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, mix, loadMonth, onChange, FONT, lang } from './core.js?v=39244ea3';
+import { K, Y, RO, RA, C, LAND, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, mix, loadMonth, onChange, FONT, lang, comma } from './core.js?v=47438064';
 const U = .025, CAP = 80, OUT = 20, IN = 17, EFF = .85;          // energy steps of 0.025 MWh: half an hour at 1 MW gives 20 out, or 17 in after losses
 const DAYS = [['2025-11-19', 'g_d3'], ['2026-02-06', 'g_d0'], ['2026-01-10', 'g_d2'], ['2025-06-26', 'g_d4'], ['2026-10-12', 'g_d1']];
 let D, side = 'o', i = 0, soc = 0, cash = 0, log = [], bots, best, done = false, hold = null, top = 400, day = DAYS[0][0], turn = 0;
@@ -79,5 +79,5 @@ export function init() {
 }
 function account() {
   const m = Math.max(...Object.values(K.bat).map(b => b.ours));
-  $('#acc').innerHTML = Object.entries(K.bat).map(([k, b]) => `<div><h4>${t('acc_' + k)}</h4><p class="o"><i style="--v:${b.ours / m}"></i><b>${money(b.ours)}</b> <span>${t('ours')}, ${t('acc_more', { p: Math.round((b.ours / b.aemo - 1) * 100) })}</span></p><p class="a"><i style="--v:${b.aemo / m}"></i><b>${money(b.aemo)}</b> <span>${t('aemo')}</span></p></div>`).join('');
+  $('#acc').innerHTML = Object.entries(K.bat).map(([k, b]) => `<div><h4>${t('acc_' + k)}</h4><p class="o"><i style="--v:${b.ours / m}"></i><b>${money(b.ours)}</b> <span>${t('ours')}${comma()}${t('acc_more', { p: Math.round((b.ours / b.aemo - 1) * 100) })}</span></p><p class="a"><i style="--v:${b.aemo / m}"></i><b>${money(b.aemo)}</b> <span>${t('aemo')}</span></p></div>`).join('');
 }

@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=39244ea3';
+import { TEXT } from './i18n.js?v=47438064';
 
 export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
 export const LINE = 300;                                      // a spike is a half hour above this
@@ -37,6 +37,7 @@ function parts(s) {
 export const hm = s => { const p = parts(s); return p.hour + ':' + p.minute; };
 export const dayOf = s => { const p = parts(s); return `${p.year}-${p.month}-${p.day}`; };
 export const bigDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', day: 'numeric', month: lang === 'zh' ? 'long' : 'short', year: 'numeric' });
+export const comma = () => (lang === 'zh' ? '，' : ', ');
 export const weekday = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', weekday: 'short' });
 export const shortDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 export const monthName = (m, y = true) => new Date(m + '-15T12:00:00Z').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU', { timeZone: 'UTC', month: lang === 'zh' ? 'long' : 'short', ...(y ? { year: 'numeric' } : {}) });

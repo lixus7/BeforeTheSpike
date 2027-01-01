@@ -1,6 +1,6 @@
 // Two small tools: can AEMO's alarm be believed, and is the spike over.
-import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, lead, hours, onChange, FONT, lang } from './core.js?v=39244ea3';
-import { place, hide } from './tip.js?v=39244ea3';
+import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, lead, hours, onChange, FONT, lang, comma } from './core.js?v=47438064';
+import { place, hide } from './tip.js?v=47438064';
 let open, win = .86, dots = [], over = null; const WIDE = .2;
 export function init(onOpen) {
   open = onOpen; const cv = $('#t_cv'), rg = $('#t_range');
@@ -31,7 +31,7 @@ function trust() {
 }
 let runs = [], cur = null, step = 0;
 function left() {
-  $('#l_pick').innerHTML = runs.map((r, i) => { const s = K.sp.find(x => x.s === r[0][0]); return `<option value="${i}"${r === cur ? ' selected' : ''}>${shortDate(s.d)}, ${hm(s.s)}, ${money(s.p)}</option>`; }).join('');
+  $('#l_pick').innerHTML = runs.map((r, i) => { const s = K.sp.find(x => x.s === r[0][0]); return `<option value="${i}"${r === cur ? ' selected' : ''}>${shortDate(s.d)}${comma()}${hm(s.s)}${comma()}${money(s.p)}</option>`; }).join('');
   const v = cur[step], s0 = v[0], end = v[2] === 0, row = (n, k) => { const x = cur[step][k] > 0; return `<span class="${n}"><small>${t(n === 'o' ? 'ours' : 'aemo')}</small><b>${t(x ? 'lf_more' : 'lf_over')}</b><em class="${x === (v[2] > 0) ? 'ok' : 'no'}">${t(x === (v[2] > 0) ? 'lf_right' : 'lf_wrong')}</em></span>`; };
   $('#l_next').textContent = t(step >= cur.length - 1 ? 'lf_first' : 'lf_next'); $('#l_say').innerHTML = row('o', 3) + row('a', 4); $('#l_at').textContent = t('lf_block', { t: hm(s0 + v[1] + 1), i: v[1] + 1 });
   const mark = (r, k) => (r[k] > 0) === (r[2] > 0) ? 'ok' : 'no';

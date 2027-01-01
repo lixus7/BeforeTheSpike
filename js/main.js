@@ -1,11 +1,11 @@
-import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth } from './core.js?v=39244ea3';
-import * as replay from './replay.js?v=39244ea3';
-import * as score from './score.js?v=39244ea3';
-import * as days from './days.js?v=39244ea3';
-import * as battery from './battery.js?v=39244ea3';
-import * as tools from './tools.js?v=39244ea3';
-import * as dock from './dock.js?v=39244ea3';
-import * as bend from './bend.js?v=39244ea3';
+import { K, RO, RA, Y, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth, comma } from './core.js?v=47438064';
+import * as replay from './replay.js?v=47438064';
+import * as score from './score.js?v=47438064';
+import * as days from './days.js?v=47438064';
+import * as battery from './battery.js?v=47438064';
+import * as tools from './tools.js?v=47438064';
+import * as dock from './dock.js?v=47438064';
+import * as bend from './bend.js?v=47438064';
 
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {
@@ -32,7 +32,7 @@ function thumbs() {
     if (!h.q) { g.fillStyle = C.y; g.fillRect(X(h.a), 0, cw * h.n, H); }
     const top = Math.max(...h.a_.flat().filter(Boolean));
     [[RO, C.o, 0], [RA, C.a, mid + 1]].forEach(([S, col, y]) => { const N = 31 + h.n, th = (mid - 2) / N; for (let r = 0; r < N; r++) { const V = S.get(s0 + r); if (V) V.forEach((v, j) => { const s = s0 + r + j; if (s >= s1) return; g.fillStyle = v > LINE ? col : fade(col, .05 + .1 * Math.max(0, Math.min(1, v / LINE)) ** 2); g.fillRect(X(s), y + r * th, cw + .3, th + .3); }); } });
-    $('b', b).textContent = `${shortDate(f.d)}, ${h.q ? t('g_calm').replace(/^A c/, 'c') : money(f.p)}`; $('span', b).textContent = t('c' + i, { p: money(top), q: money(f.p) });
+    $('b', b).textContent = `${shortDate(f.d)}${comma()}${h.q ? t('g_calm').replace(/^A c/, 'c') : money(f.p)}`; $('span', b).textContent = t('c' + i, { p: money(top), q: money(f.p) });
   });
 }
 function words() {

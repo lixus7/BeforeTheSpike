@@ -1,11 +1,11 @@
 // How early do you want to know: all spikes as a skyline, counts at the chosen lead, two small charts, the list.
-import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang } from './core.js?v=39244ea3';
-import { tip } from './tip.js?v=39244ea3';
+import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang, comma } from './core.js?v=47438064';
+import { tip } from './tip.js?v=47438064';
 let open, filter = 'all';
 const k = () => K.leads[lead.i], ORDER = () => K.leads.map((_, i) => K.leads.length - 1 - i);   // left is early, right is late, as in the replay
 const mean = v => (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1);
 const kind = sp => who(sp, k()) || 'n';
-export const spikeName = sp => `${shortDate(sp.d)}, ${hm(sp.s)}`;
+export const spikeName = sp => `${shortDate(sp.d)}${comma()}${hm(sp.s)}`;
 
 export function init(onOpen) {
   open = onOpen;
@@ -45,7 +45,7 @@ function update() {
   $('#avg').textContent = t('avg_p', { n, o: mean(S.o.shown), a: mean(S.a.shown), fo: mean(S.o.false), fa: mean(S.a.false) });
   $('#score_p').textContent = t('score_p', { n });
   $('#filters').innerHTML = ['all', 'o', 'oa', 'a', 'n'].map(f => `<button data-f="${f}" class="f_${f}" aria-pressed="${filter === f}"><i></i>${t(f === 'all' ? 'f_all' : 'f_' + f)} <b>${count(f)}</b></button>`).join('');
-  $$('#sky .bar').forEach(b => { const sp = K.sp[+b.dataset.i], w = kind(sp); b.dataset.w = w; b.classList.toggle('dim', filter !== 'all' && w !== filter); b.setAttribute('aria-label', `${spikeName(sp)}, ${money(sp.p)}. ${t('f_' + w)}`); const e = $('em', b); if (e.dataset.m) e.textContent = monthName(e.dataset.m, false) + (e.dataset.m.endsWith('-01') || +b.dataset.i === 0 ? (lang === 'zh' ? '' : ' ') + `’${e.dataset.m.slice(2, 4)}` : ''); });
+  $$('#sky .bar').forEach(b => { const sp = K.sp[+b.dataset.i], w = kind(sp); b.dataset.w = w; b.classList.toggle('dim', filter !== 'all' && w !== filter); b.setAttribute('aria-label', `${spikeName(sp)}${comma()}${money(sp.p)}. ${t('f_' + w)}`); const e = $('em', b); if (e.dataset.m) { const y = e.dataset.m.endsWith('-01') || +b.dataset.i === 0; e.textContent = lang === 'zh' ? (y ? `${e.dataset.m.slice(0, 4)}年` : '') + `${+e.dataset.m.slice(5)}月` : monthName(e.dataset.m, false) + (y ? ` ’${e.dataset.m.slice(2, 4)}` : ''); } });
   trade(); $('#trade_say').textContent = t('trade_say', { o: mean(K.dial.levels[0].shown), fo: mean(K.dial.levels[0].falsed), a: mean(S.a.shown), fa: mean(S.a.false) });
   chart('#c_seen', S.o.shown, S.a.shown, n, [0, 20, 40, 60]); chart('#c_false', S.o.false, S.a.false, 62, [0, 20, 40, 60]);
 }
