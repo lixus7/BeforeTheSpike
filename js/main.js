@@ -1,12 +1,12 @@
-import { K, RO, RA, RW, Y, maybe, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth, comma } from './core.js?v=f9625490';
-import * as replay from './replay.js?v=f9625490';
-import * as score from './score.js?v=f9625490';
-import * as days from './days.js?v=f9625490';
-import * as battery from './battery.js?v=f9625490';
-import * as tools from './tools.js?v=f9625490';
-import * as dock from './dock.js?v=f9625490';
-import * as bend from './bend.js?v=f9625490';
-import * as story from './story.js?v=f9625490';
+import { K, RO, RA, RW, Y, maybe, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth, comma } from './core.js?v=940c7f99';
+import * as replay from './replay.js?v=940c7f99';
+import * as score from './score.js?v=940c7f99';
+import * as days from './days.js?v=940c7f99';
+import * as battery from './battery.js?v=940c7f99';
+import * as tools from './tools.js?v=940c7f99';
+import * as dock from './dock.js?v=940c7f99';
+import * as bend from './bend.js?v=940c7f99';
+import * as story from './story.js?v=940c7f99';
 
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {

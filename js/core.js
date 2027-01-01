@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=f9625490';
+import { TEXT } from './i18n.js?v=940c7f99';
 
 export const Y = new Map(), RO = new Map(), RA = new Map(), RW = new Map();   // real price, our forecasts, AEMO's forecasts, and which half hours of ours are only a possible spike (one bit each), by slot
 export const LINE = 300;                                      // a spike is a half hour above this
