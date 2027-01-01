@@ -1,6 +1,6 @@
 // How the model grew. One panel over the whole window: a column for every version, what changed in it, and the same day as that version would have drawn it.
-import { K, C, LAND, LINE, $, $$, t, lang, hm, bigDate, shortDate, monthName, money, hours, lead, scale, fit, fade, mix, lerp, ease, calm, onChange, FONT, comma } from './core.js?v=940c7f99';
-import { tip } from './tip.js?v=940c7f99';
+import { K, C, LAND, LINE, $, $$, t, lang, hm, bigDate, shortDate, monthName, money, hours, lead, scale, fit, fade, mix, lerp, ease, calm, onChange, FONT, comma } from './core.js?v=0ef14dc4';
+import { tip } from './tip.js?v=0ef14dc4';
 let box, V = null, DAYS = null, POOL, june, sel = -1, was = null, pick = null, playing = 0, raf = 0, q = 1, before = '', asked = null, want = null;
 const TOP = 61, k = () => K.leads[lead.i], named = v => /^v\d/.test(v.id) ? v.id : t('v_' + v.id);
 const sp = () => K.sp.filter(s => !s.late), ahead = () => k() === 1 ? t('ahead05') : k() === 2 ? t('ahead1') : t('ahead', { h: hours(k()) });
@@ -46,7 +46,7 @@ function card() {
   const v = V[sel], p = V[sel - 1], i = lead.i, r = { r: money(june.real), p0: june.p[0], p1: june.p[1], same: v.same };
   $('#st_id').textContent = named(v); $('#st_at').textContent = v.id === 'june' ? '' : bigDate(v.at); $('#st_what').textContent = t(`v_${v.id}_h`); $('#st_text').textContent = t(`v_${v.id}_p`, r);
   $('#st_nums').innerHTML = v.shown ? `<p class="o"><b>${v.shown[i]}</b><span>${t('st_seen', { n: TOP })}<small>${p?.shown ? diff(v.shown[i], p.shown[i]) : ''}</small></span></p><p><b>${v.false[i]}</b><span>${t('st_false')}<small>${p?.shown ? diff(v.false[i], p.false[i]) : ''}</small></span></p>` : `<p><span>${t('st_nolead')}</span></p>`;
-  $('#st_far').textContent = v.far ? t('st_far', { n: v.far.n, o: v.far.o[0], fo: v.far.o[1], a: v.far.a[0], fa: v.far.a[1] }) + (p?.far ? (lang === 'zh' ? '' : ' ') + t('st_far_was', { o: p.far.o[0], fo: p.far.o[1] }) : '') : '';
+  $('#st_far').textContent = v.far ? t('st_far', { n: v.far.n, o: v.far.o[0], fo: v.far.o[1], a: v.far.a[0], fa: v.far.a[1] }) + (p?.far ? (lang === 'zh' ? '' : ' ') + t('st_far_was', { o: p.far.o[0], fo: p.far.o[1] }) : '') : ''; $('#st_try').hidden = !v.far;
 }
 // ---- the spikes, and the day of one of them
 const has = (v, s) => v?.seen?.[s.i][lead.i] === '1';
@@ -96,7 +96,7 @@ function words() { if (!V) return; bars(); card(); strip(); head(); button(); dr
 export function init() {
   box = $('#story'); $$('.ver_no').forEach(e => { e.textContent = newest(); });
   const hi = Math.log(20000 / 150); $('#st_sky').innerHTML = sp().map(s => `<button data-i="${s.i}"><i style="height:${(Math.log(s.p / 150) / hi * 100).toFixed(1)}%"></i><b class="d o"></b><b class="d a"></b></button>`).join('');
-  $$('[data-story]').forEach(b => { b.onclick = () => open(); }); $('#st_x').onclick = close; $('#st_play').onclick = play; $('#st_back').onclick = () => { stop(); select(sel - 1); }; $('#st_fwd').onclick = () => { stop(); select(sel + 1); };
+  $$('[data-story]').forEach(b => { b.onclick = () => open(); }); $('#st_x').onclick = close; $('#st_try').onclick = () => { before = '#tomorrow'; close(); $('#tomorrow').scrollIntoView({ behavior: 'instant' }); }; $('#st_play').onclick = play; $('#st_back').onclick = () => { stop(); select(sel - 1); }; $('#st_fwd').onclick = () => { stop(); select(sel + 1); };
   box.addEventListener('close', () => { stop(); document.body.classList.remove('has-story'); history.replaceState(null, '', before && !/^#v/.test(before) ? before : location.pathname + location.search); });
   $('#st_cols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); select(+b.dataset.i); } });
   $('#st_sky').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); pick = K.sp[+b.dataset.i]; was = null; q = 1; strip(); head(); draw(); } });

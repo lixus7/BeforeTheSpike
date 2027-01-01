@@ -9,6 +9,7 @@ The market operator, AEMO, publishes a price forecast every half hour. We draw o
 - **Replay.** Drag time from 16 hours before a spike to the spike itself. The same forecasts can be seen as curves, as mountains or as a map.
 - **Score.** Choose how early you want to know, and count the spikes and the false alarm days of both sides.
 - **Every day.** A calendar of every day that can be replayed.
+- **Tomorrow.** Stand on the afternoon before, mark the hours that look dangerous, and compare your guess with both forecasts.
 - **Battery game.** Buy low, sell into the spike, and race two autopilots.
 - **What if?** Take a real day, make it hotter or trip a power station, and watch the odds of a spike. It runs on a small set of rules in `js/toy.js`, which is not the model behind our forecast.
 - **Trust it?** See which of AEMO's alarms came true, and whether a spike is over.

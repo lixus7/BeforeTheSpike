@@ -1,12 +1,13 @@
-import { K, RO, RA, RW, Y, maybe, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth, comma } from './core.js?v=940c7f99';
-import * as replay from './replay.js?v=940c7f99';
-import * as score from './score.js?v=940c7f99';
-import * as days from './days.js?v=940c7f99';
-import * as battery from './battery.js?v=940c7f99';
-import * as tools from './tools.js?v=940c7f99';
-import * as dock from './dock.js?v=940c7f99';
-import * as bend from './bend.js?v=940c7f99';
-import * as story from './story.js?v=940c7f99';
+import { K, RO, RA, RW, Y, maybe, C, LINE, $, $$, t, hm, shortDate, monthName, money, loadCore, setLang, setTheme, readColours, onChange, lead, setLead, fit, fade, mix, calm, dayOf, loadMonth, comma } from './core.js?v=0ef14dc4';
+import * as replay from './replay.js?v=0ef14dc4';
+import * as score from './score.js?v=0ef14dc4';
+import * as days from './days.js?v=0ef14dc4';
+import * as battery from './battery.js?v=0ef14dc4';
+import * as tools from './tools.js?v=0ef14dc4';
+import * as dock from './dock.js?v=0ef14dc4';
+import * as bend from './bend.js?v=0ef14dc4';
+import * as story from './story.js?v=0ef14dc4';
+import * as tomorrow from './tomorrow.js?v=0ef14dc4';
 
 // a spike opened from a list: stand k half hours before the half hour that shows the difference between the two sides
 async function open(sp, k = 32) {
@@ -61,8 +62,8 @@ async function boot() {
   if (m && K.byDay.has(m[1])) { const d = K.byDay.get(m[1]), k = Math.max(-11, Math.min(32, Math.round(2 * (m[3] ?? 16)))), sp = d.sp.find(s => hm(s.s) === m[2]) || d.sp[0]; await replay.show(sp ? focusOf(sp) : await days.quietFocus(m[1]), k, { still: true }); done = true; }
   if (!done) replay.show(HI[0], 32, { hash: false });
   document.documentElement.classList.add('ready');
-  score.init(open); days.init(open); battery.init(); tools.init(open); bend.init(); story.init(); dock.here(replay.state().f || HI[0]);
+  score.init(open); days.init(open); battery.init(); tools.init(open); bend.init(); story.init(); tomorrow.init(); dock.here(replay.state().f || HI[0]);
   if (!done && !calm() && !document.body.classList.contains('has-story')) setTimeout(() => { const s = replay.state(); if (!s.playing && s.now === s.f.a - 31 && scrollY < 200 && !document.hidden && s.f === HI[0]) replay.play(); }, 1800);
 }
-window.__demo = { replay, open, get K() { return K; }, setLead, setLang, setTheme, battery, bend, story, Y, RO, RA, RW };
+window.__demo = { replay, open, get K() { return K; }, setLead, setLang, setTheme, battery, bend, story, tomorrow, Y, RO, RA, RW };
 boot().catch(e => { console.error(e); $('#says_o b').textContent = t('fail'); document.documentElement.classList.add('ready'); });
