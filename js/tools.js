@@ -1,6 +1,6 @@
 // Two small tools: can AEMO's alarm be believed, and is the spike over.
-import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, lead, hours, onChange, FONT, lang, comma } from './core.js?v=b3774fd5';
-import { place, hide } from './tip.js?v=b3774fd5';
+import { K, C, $, $$, t, hm, dayOf, shortDate, money, clamp, fit, lead, hours, onChange, FONT, lang, comma } from './core.js?v=f9625490';
+import { place, hide } from './tip.js?v=f9625490';
 let open, win = .86, dots = [], over = null; const WIDE = .2;
 export function init(onOpen) {
   open = onOpen; const cv = $('#t_cv'), rg = $('#t_range');

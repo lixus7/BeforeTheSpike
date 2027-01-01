@@ -1,8 +1,8 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=b3774fd5';
+import { TEXT } from './i18n.js?v=f9625490';
 
-export const Y = new Map(), RO = new Map(), RA = new Map();   // real price, our forecasts, AEMO's forecasts, by slot
+export const Y = new Map(), RO = new Map(), RA = new Map(), RW = new Map();   // real price, our forecasts, AEMO's forecasts, and which half hours of ours are only a possible spike (one bit each), by slot
 export const LINE = 300;                                      // a spike is a half hour above this
 export let K = null;
 const months = new Map();
@@ -11,10 +11,10 @@ const root = new URL('../data/', import.meta.url), ver = new URL(import.meta.url
 function put(m, a) {
   m.y.forEach((v, i) => { if (v != null) Y.set(m.s + i, v); });
   m.o.forEach((v, i) => { if (v) RO.set(m.s + i, v); });
-  a.forEach((v, i) => { if (v) RA.set(m.s + i, v); });
+  a.forEach((v, i) => { if (v) RA.set(m.s + i, v); }); m.w.forEach((v, i) => { if (v) RW.set(m.s + i, v); });
 }
 export async function loadCore() {
-  const [core, dial] = await Promise.all(['core.json', 'dial.json'].map(async f => (await fetch(new URL(f + ver, root))).json())); K = core; K.dial = dial; bold.i = dial.live;
+  const [core, dial] = await Promise.all(['core.json', 'dial.json'].map(async f => (await fetch(new URL(f + ver, root))).json())); K = core; K.dial = dial; bold.i = dial.live; K.now = dial.now;
   K.hi.forEach(h => put(h, h.a_));
   K.sp = K.spikes.map(([s, n, p, o, a, late], i) => ({ i, s, n, p, o, a, late, d: dayOf(s) }));
   K.byDay = new Map(K.days.map(([d, s, n, top, fo, fa]) => [d, { d, s, n, top, fo, fa, sp: K.sp.filter(x => x.s >= s && x.s < s + n) }]));
@@ -97,6 +97,8 @@ export function scale(top, low = 0) {
   const c = top < 700 ? 300 : top < 2500 ? 120 : 60, f = p => Math.asinh(p / c), z = f(Math.min(low, 0)), m = f(top) - z;
   return Object.assign(p => (f(p) - z) / m, { ticks: [0, 100, 300, 1000, 3000, 10000, 20000].filter(v => v <= top), top, zero: -z / m });
 }
+// a half hour that our forecast made at slot r marks only as possible: drawn with a broken line
+export const maybe = (r, s) => s >= r && s < r + 32 && (RW.get(r) >>> (s - r) & 1) === 1;
 // unbroken stretches above the spike line in one forecast: [first slot, last slot, highest]
 export function stretches(run, r) {
   const out = []; let e = null;

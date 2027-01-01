@@ -1,6 +1,6 @@
 // The main picture. One scene of all forecasts made before a spike, seen from the side (curves), at an angle (mountains) or from above (map).
-import { K, Y, RO, RA, C, LAND, LINE, $, $$, t, hm, bigDate, weekday, money, hours, dayOf, clamp, lerp, ease, calm, fit, scale, stretches, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=b3774fd5';
-import * as signs from './signs.js?v=b3774fd5';
+import { K, Y, RO, RA, RW, C, LAND, LINE, $, $$, t, hm, bigDate, weekday, money, hours, dayOf, clamp, lerp, ease, calm, fit, scale, stretches, maybe, mix, fade, loadMonth, onChange, FONT, lang } from './core.js?v=f9625490';
+import * as signs from './signs.js?v=f9625490';
 
 const BEFORE = 31, AFTER = 9;
 let f = null;                 // what is in focus: a first slot, n half hours, p top price, q quiet day, sp the spike
@@ -29,7 +29,7 @@ export async function show(focus, k = 32, o = {}) {
   top = f.q ? all * 1.1 : Math.max(Math.min(all * 1.04, real * 1.45), real * 1.1, 440); Yh = scale(top, Math.max(low, -120));
   // did the forecast made at slot r show the spike (or, on a quiet day, any spike on that day)?
   const day = K.byDay.get(f.d);
-  const has = (S, r) => { const v = S.get(r); if (!v) return null; return v.some((p, j) => p > LINE && (f.q ? r + j >= day.s && r + j < day.s + day.n : r + j >= f.a && r + j < f.a + f.n)); };
+  const has = (S, r) => { const v = S.get(r); if (!v) return null; let g = 0; v.forEach((p, j) => { if (p > LINE && (f.q ? r + j >= day.s && r + j < day.s + day.n : r + j >= f.a && r + j < f.a + f.n)) g = Math.max(g, S === RO && maybe(r, r + j) ? 1 : 2); }); return g; };      // 2 yes, 1 only as possible, 0 no
   seen = { o: [], a: [] };
   for (let r = first(); r <= last(); r++) { seen.o.push(has(RO, r)); seen.a.push(has(RA, r)); }
   range.max = rows - 1; now = clamp(f.a + 1 - k, first(), last());
@@ -54,9 +54,10 @@ function say() {
   $('#clock').textContent = dayOf(r) < f.d ? t('eve', { t: hm(r) }) : `${weekday(f.d)} ${hm(r)}`; $('#ahead').textContent = f.q ? '' : aheadText(k);
   const words = [];
   for (const [n, S] of [['o', RO], ['a', RA]]) {
-    const L = stretches(r, S.get(r)), e = $('#says_' + n), meet = L.find(x => !f.q && x[0] <= f.a + f.n - 1 && x[1] >= f.a), x = meet || L[0];
-    const w = x ? t('says_at', { t: span(x) }) : t('says_none');
-    $('b', e).textContent = w; e.dataset.on = x ? (meet ? 'hit' : 'near') : 'no';
+    const V = S.get(r), L = stretches(r, V), e = $('#says_' + n), soft = q => n === 'o' && maybe(r, q), on = x => !f.q && x[0] <= f.a + f.n - 1 && x[1] >= f.a;
+    const A = stretches(r, V && V.map((p, j) => soft(r + j) ? 0 : p)), B = stretches(r, V && V.map((p, j) => soft(r + j) ? p : 0)), meet = A.find(on) || B.find(on), x = meet || A[0] || B[0], pale = B.includes(x);
+    const w = x ? t(pale ? 'says_maybe' : 'says_at', { t: span(x) }) : t('says_none');
+    $('b', e).textContent = w; e.classList.toggle('long', pale); e.dataset.on = x ? (meet ? 'hit' : 'near') : 'no';
     $('i', e).textContent = !S.get(r) ? t('nodata') : !x ? '' : (meet ? '✓ ' + t('hit') : '✗ ' + t(f.q ? 'never' : 'near')) + (L.length > 1 ? (lang === 'zh' ? '，' : ', ') + t('says_more', { n: L.length - 1 }) : '');
     words.push(`${t(n === 'o' ? 'ours' : 'aemo')}: ${w}`);
   }
@@ -106,7 +107,7 @@ function paint() {
     g.globalAlpha = 1 - q;
     g.save(); g.beginPath(); g.rect(0, y0 - (small ? 8 : 14), w, H + (small ? 10 : 17)); g.clip();
     const P = [['a', RA], ['o', RO]].map(([n, S]) => [n, line(g, S, C[n], r, fr, y1, H)]).filter(x => x[1]);
-    for (const [w1, col] of [[small ? 2 : 3, C.bg], [0]]) for (const [n, val] of P) { path(g, val, r, s1(), y1, H); g.strokeStyle = col || C[n]; g.lineWidth = WIDE(n) + w1; g.stroke(); }
+    for (const [w1, col] of [[small ? 2 : 3, C.bg], [0]]) for (const [n, val] of P) { g.strokeStyle = col || C[n]; g.lineWidth = WIDE(n) + w1; split(g, n, fr > .5 ? Math.min(r + 1, last()) : r, () => { path(g, val, r, s1(), y1, H); g.stroke(); }, !col); }
     rim(g, y1, H);
     path(g, s => Y.get(s), s0(), r, y1, H, now); g.strokeStyle = C.ink; g.lineWidth = FAT(); g.lineJoin = 'miter'; g.stroke();
     if (!f.q && C.dark) { g.save(); g.beginPath(); g.rect(X(f.a), 0, cw * f.n, y1); g.clip(); g.strokeStyle = '#0e0f12'; path(g, s => Y.get(s), s0(), r, y1, H, now); g.stroke(); g.restore(); }
@@ -192,13 +193,20 @@ function path(g, val, a, b, base, H, cut = Infinity) {
     const y = base - Yh(v) * H; up ? g.lineTo(X(s), y) : g.moveTo(X(s), y); g.lineTo(X(Math.min(s + 1, cut)), y); up = true;
   }
 }
+// our line is broken where a spike is only possible. paint() draws the whole line, here it is let through solid outside these half hours and broken inside them
+function split(g, n, r, paint, show) {
+  const { X, w, h } = G, W = n === 'o' && RW.get(r), e = G.small ? 1.8 : 2.6; if (!W) return paint(); const P = [];
+  for (let j = 0; j < 32; j++) if (W >>> j & 1) P.length && P.at(-1)[1] === r + j ? P.at(-1)[1]++ : P.push([r + j, r + j + 1]);
+  g.save(); g.beginPath(); let x = 0; for (const [a, b] of P) { g.rect(x, -60, X(a) - e - x, h + 60); x = X(b) + e; } g.rect(x, -60, w - x + 60, h + 60); g.clip(); paint(); g.restore();
+  g.save(); g.beginPath(); for (const [a, b] of P) g.rect(X(a) - e, -60, X(b) - X(a) + 2 * e, h + 60); g.clip(); if (show) { g.setLineDash(G.small ? [5, 4] : [9, 6]); } paint(); g.restore();
+}
 function line(g, S, col, r, fr, base, H) {
   const A = S.get(r), B = S.get(Math.min(r + 1, last())), { X, small } = G; if (!A) return;
   const val = s => { const u = A[s - r], v = B && r + 1 <= last() ? B[s - r - 1] : null; return u == null ? (fr > .5 ? v : null) : v == null || !fr ? u : u + (v - u) * fr; };
   g.lineJoin = 'miter'; g.lineCap = 'butt';
   // filled where it says spike
   const yl = base - Yh(LINE) * H; g.fillStyle = fade(col, C.dark ? .24 : .16);
-  for (let s = r; s < s1(); s++) { const v = val(s); if (v > LINE && (f.q || s < f.a || s >= f.a + f.n)) { const y = base - Yh(v) * H; g.fillRect(X(s), y, X(s + 1) - X(s), yl - y); } }
+  for (let s = r; s < s1(); s++) { const v = val(s); if (v > LINE && (f.q || s < f.a || s >= f.a + f.n)) { const y = base - Yh(v) * H; const al = g.globalAlpha; if (S === RO && maybe(fr > .5 ? r + 1 : r, s)) g.globalAlpha = al * .5; g.fillRect(X(s), y, X(s + 1) - X(s), yl - y); g.globalAlpha = al; } }
   return val;
 }
 const up0 = v => clamp((Yh(Math.max(v, 0)) - Yh.zero) / (1 - Yh.zero), 0, 1) ** 1.5;      // the mountains are steeper than the curves
@@ -223,8 +231,8 @@ function field(g, n, S, y, h) {
       const s = run + j; if (s >= s1()) break; const v = V[j]; if (v == null) continue;
       const ph = up0(v) * Hp, x = Xi(s), hot = v > LINE;
       if (hot) {
-        g.fillStyle = mix(col, C.bg, .10 + .32 * z * cs); if (ph > .5) g.fillRect(x, yb - ph, wc + .4, ph + (cs > .02 ? thick : 0));
-        g.fillStyle = mix(col, C.bg, C.dark ? .04 : .02); g.fillRect(x, yb - ph - thick, wc - (thick > 4 ? 1 : 0) + .2, cap);
+        const pl = n === 'o' && maybe(run, s) ? .48 : 0; g.fillStyle = mix(col, C.bg, Math.max(pl, .10 + .32 * z * cs)); if (ph > .5) g.fillRect(x, yb - ph, wc + .4, ph + (cs > .02 ? thick : 0));
+        g.fillStyle = mix(col, C.bg, pl || (C.dark ? .04 : .02)); g.fillRect(x, yb - ph - thick, wc - (thick > 4 ? 1 : 0) + .2, cap);
       } else {
         if (cs > .05) { g.fillStyle = C.bg; g.fillRect(x, yb - ph, wc + .4, ph); }
         if (!f.q && s >= f.a && s < f.a + f.n) continue;
@@ -255,7 +263,7 @@ function axis(g, r, F) {
     seen[n].forEach((v, i) => {
       const s = first() + i, x = X(s) + 1, ww = cw - 2, past = s <= r;
       if (v == null) return;
-      if (past && v) { g.fillStyle = C[n]; g.fillRect(x, y, ww, lh); } else { g.strokeStyle = past ? fade(C[n], .55) : C.line; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, ww - 1, lh - 1); }
+      if (past && v) { g.fillStyle = v === 1 ? mix(C[n], C.bg, .55) : C[n]; g.fillRect(x, y, ww, lh); } else { g.strokeStyle = past ? fade(C[n], .55) : C.line; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, ww - 1, lh - 1); }
     });
     const x = X(last() + 1) + 8; g.fillStyle = C[n]; g.textAlign = 'left';
     g.font = bold; g.fillText(roomy ? words(n) : `${t(n === 'o' ? 'ours' : 'aemo')} ${count(n)}/${m}`, x, y + lh / 2 + 1);

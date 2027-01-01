@@ -1,6 +1,6 @@
 // How early do you want to know: all spikes as a skyline, counts at the chosen lead, two small charts, the list.
-import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang, comma } from './core.js?v=b3774fd5';
-import { tip } from './tip.js?v=b3774fd5';
+import { K, C, $, $$, t, hm, shortDate, monthName, money, hours, lead, setLead, bold, setBold, who, onChange, lang, comma } from './core.js?v=f9625490';
+import { tip } from './tip.js?v=f9625490';
 let open, filter = 'all';
 const k = () => K.leads[lead.i], ORDER = () => K.leads.map((_, i) => K.leads.length - 1 - i);   // left is early, right is late, as in the replay
 const mean = v => (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1);
@@ -21,7 +21,8 @@ export function init(onOpen) {
   $('#bold').addEventListener('input', e => setBold(+e.target.value)); $('#ticks_b').innerHTML = K.dial.levels.map((_, i) => `<button data-b="${i}" tabindex="-1">${i + 1}</button>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) setBold(+b.dataset.b); });
   $('#lead2').addEventListener('input', e => setLead(K.leads.length - 1 - e.target.value));
-  for (const id of ['#ticks', '#ticks2', '#ticks3']) $(id).innerHTML = ORDER().map(i => `<button data-i="${i}" tabindex="-1">${hours(K.leads[i])}${id === '#ticks3' && i === K.leads.length - 1 ? ' h' : ''}</button>`).join('');
+  $('#lead3').addEventListener('input', e => setLead(K.leads.length - 1 - e.target.value));
+  for (const id of ['#ticks', '#ticks2', '#ticks3', '#ticks4']) $(id).innerHTML = ORDER().map(i => `<button data-i="${i}" tabindex="-1">${hours(K.leads[i])}${id === '#ticks3' && i === K.leads.length - 1 ? ' h' : ''}</button>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('.ticks button[data-i], .pt[data-i]'); if (b) setLead(+b.dataset.i); });
   $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = filter === b.dataset.f ? 'all' : b.dataset.f; update(); });
   $('#rows').addEventListener('click', e => { const r = e.target.closest('button'); if (r) open(K.sp[+r.dataset.i], k()); });
@@ -40,13 +41,13 @@ function update() {
   $('#lead').value = $('#lead2').value = K.leads.length - 1 - i; const h = k() === 1 ? t('ahead05') : k() === 2 ? t('ahead1') : t('ahead', { h: hours(k()) });
   $$('.lead_now').forEach(e => { e.textContent = h; }); $('#lead').setAttribute('aria-valuetext', h); $('#lead2').setAttribute('aria-valuetext', h);
   $$('.ticks button').forEach(b => b.classList.toggle('on', b.dataset.b ? +b.dataset.b === bold.i : +b.dataset.i === i));
-  $('#bold').value = bold.i; $('#bold_now').textContent = t(live ? 'bold_live' : 'bold_other', { i: bold.i + 1 }); $('#bold').setAttribute('aria-valuetext', $('#bold_now').textContent); $('#sky').classList.toggle('other', !live);
+  $('#bold').value = bold.i; $('#bold_now').textContent = t(live ? 'bold_live' : lv.v ? 'bold_was' : 'bold_other', { i: bold.i + 1, v: lv.v }); $('#bold').setAttribute('aria-valuetext', $('#bold_now').textContent); $('#sky').classList.toggle('other', !live);
   for (const s of ['o', 'a']) { $(`#n_${s}`).textContent = S[s].shown[i]; $(`#f_${s}`).textContent = S[s].false[i]; $(`#n_${s}l`).textContent = t('caught', { n }); $(`#f_${s}l`).textContent = t('falsed'); }
   $('#avg').textContent = t('avg_p', { n, o: mean(S.o.shown), a: mean(S.a.shown), fo: mean(S.o.false), fa: mean(S.a.false) });
   $('#score_p').textContent = t('score_p', { n });
   $('#filters').innerHTML = ['all', 'o', 'oa', 'a', 'n'].map(f => `<button data-f="${f}" class="f_${f}" aria-pressed="${filter === f}"><i></i>${t(f === 'all' ? 'f_all' : 'f_' + f)} <b>${count(f)}</b></button>`).join('');
   $$('#sky .bar').forEach(b => { const sp = K.sp[+b.dataset.i], w = kind(sp); b.dataset.w = w; b.classList.toggle('dim', filter !== 'all' && w !== filter); b.setAttribute('aria-label', `${spikeName(sp)}${comma()}${money(sp.p)}. ${t('f_' + w)}`); const e = $('em', b); if (e.dataset.m) { const y = e.dataset.m.endsWith('-01') || +b.dataset.i === 0; e.textContent = lang === 'zh' ? (y ? `${e.dataset.m.slice(0, 4)}年` : '') + `${+e.dataset.m.slice(5)}月` : monthName(e.dataset.m, false) + (y ? ` ’${e.dataset.m.slice(2, 4)}` : ''); } });
-  trade(); $('#trade_say').textContent = t('trade_say', { o: mean(K.dial.levels[0].shown), fo: mean(K.dial.levels[0].falsed), a: mean(S.a.shown), fa: mean(S.a.false) });
+  trade(); $('#trade_say').textContent = t('trade_say', { o: mean(K.dial.levels[0].shown), fo: mean(K.dial.levels[0].falsed), a: mean(S.a.shown), fa: mean(S.a.false), o4: mean(K.dial.levels[3].shown) });
   chart('#c_seen', S.o.shown, S.a.shown, n, [0, 20, 40, 60]); chart('#c_false', S.o.false, S.a.false, 62, [0, 20, 40, 60]);
 }
 function chart(id, o, a, top, ticks) {

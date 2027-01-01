@@ -11,19 +11,20 @@
 <meta property="og:url" content="https://lixus7.github.io/BeforeTheSpike/">
 <meta property="og:image" content="https://lixus7.github.io/BeforeTheSpike/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="logo/icon.png?v=b3774fd5" type="image/png">
+<link rel="icon" href="logo/icon.png?v=f9625490" type="image/png">
 <link rel="preload" href="fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/core.json?v=b3774fd5" as="fetch" crossorigin><link rel="preload" href="data/dial.json?v=b3774fd5" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/core.js?v=b3774fd5"><link rel="modulepreload" href="js/i18n.js?v=b3774fd5"><link rel="modulepreload" href="js/replay.js?v=b3774fd5"><link rel="modulepreload" href="js/score.js?v=b3774fd5"><link rel="modulepreload" href="js/days.js?v=b3774fd5"><link rel="modulepreload" href="js/battery.js?v=b3774fd5"><link rel="modulepreload" href="js/tools.js?v=b3774fd5"><link rel="modulepreload" href="js/tip.js?v=b3774fd5"><link rel="modulepreload" href="js/dock.js?v=b3774fd5"><link rel="modulepreload" href="js/signs.js?v=b3774fd5"><link rel="modulepreload" href="js/bend.js?v=b3774fd5"><link rel="modulepreload" href="js/toy.js?v=b3774fd5">
-<link rel="stylesheet" href="css/style.css?v=b3774fd5">
+<link rel="preload" href="data/core.json?v=f9625490" as="fetch" crossorigin><link rel="preload" href="data/dial.json?v=f9625490" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/core.js?v=f9625490"><link rel="modulepreload" href="js/i18n.js?v=f9625490"><link rel="modulepreload" href="js/replay.js?v=f9625490"><link rel="modulepreload" href="js/score.js?v=f9625490"><link rel="modulepreload" href="js/days.js?v=f9625490"><link rel="modulepreload" href="js/battery.js?v=f9625490"><link rel="modulepreload" href="js/tools.js?v=f9625490"><link rel="modulepreload" href="js/tip.js?v=f9625490"><link rel="modulepreload" href="js/dock.js?v=f9625490"><link rel="modulepreload" href="js/signs.js?v=f9625490"><link rel="modulepreload" href="js/bend.js?v=f9625490"><link rel="modulepreload" href="js/toy.js?v=f9625490"><link rel="modulepreload" href="js/story.js?v=f9625490">
+<link rel="stylesheet" href="css/style.css?v=f9625490">
 <script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<script type="module" src="js/main.js?v=b3774fd5"></script>
+<script type="module" src="js/main.js?v=f9625490"></script>
 </head>
 <body>
 <a class="skip" href="#play" data-t="skip">Skip to the replay</a>
 <header class="top">
-  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=b3774fd5" width="40" height="36" alt=""><img src="logo/words.png?v=b3774fd5" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
+  <a class="brand" href="#replay"><span class="dc"><img src="logo/line.png?v=f9625490" width="40" height="36" alt=""><img src="logo/words.png?v=f9625490" width="78" height="32" alt="Data Cruiser"></span><span data-t="brand">Before the Spike</span></a>
+  <button class="chip" data-story><b class="ver_no"></b><span data-t="ver_chip">How it grew</span></button>
   <nav><a href="#replay" data-t="nav_replay">Replay</a><a href="#score" data-t="nav_score">Score</a><a href="#days" data-t="nav_days">Every day</a><a href="#battery" data-t="nav_game">Battery game</a><a href="#bend" data-t="nav_bend">What if?</a><a href="#trust" data-t="nav_trust">Trust it?</a><a href="#about" data-t="nav_about">About</a></nav>
   <div class="set"><button id="lang" data-t="lang">中文</button><button id="theme" data-ta="theme" aria-label="Dark or light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
 </header>
@@ -37,10 +38,10 @@
       <p id="says_o" class="o"><small data-t="ours">Ours</small><b>&nbsp;</b><i></i></p>
       <p id="says_a" class="a"><small data-t="aemo">AEMO</small><b>&nbsp;</b><i></i></p>
     </div>
-    <p class="tell" data-t="tell"></p>
+    <div class="tell"><p data-t="tell"></p><button class="verbtn" data-story><b class="ver_no"></b><span data-t="ver_go"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h12M8 2.5L13.5 8 8 13.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
   </div>
   <div id="signs"></div>
-  <div class="legend"><p><b id="what">&nbsp;</b> <span id="what_sub"></span></p><p class="keyrow"><span id="v_t"></span><span class="k r"><i></i><span data-t="real">Real price</span> <b id="v_real"></b></span><span class="k g"><i></i><span data-t="later">What came next</span></span><span class="k o"><i></i><span data-t="ours">Ours</span> <b id="v_o"></b></span><span class="k a"><i></i><span data-t="aemo">AEMO</span> <b id="v_a"></b></span><span class="unit" data-t="unit">A$ per MWh</span></p></div>
+  <div class="legend"><p><b id="what">&nbsp;</b> <span id="what_sub"></span></p><p class="keyrow"><span id="v_t"></span><span class="k r"><i></i><span data-t="real">Real price</span> <b id="v_real"></b></span><span class="k g"><i></i><span data-t="later">What came next</span></span><span class="k o"><i></i><span data-t="ours">Ours</span> <b id="v_o"></b></span><span class="k a"><i></i><span data-t="aemo">AEMO</span> <b id="v_a"></b></span><span class="k w"><i></i><span data-t="k_maybe"></span></span><span class="unit" data-t="unit">A$ per MWh</span></p></div>
   <div id="chart"></div>
   <div class="under"><span id="lane_q" class="vh"></span></div>
   <div id="hit"></div>
@@ -117,7 +118,17 @@
 <dl><div><dt data-t="ab1_h"></dt><dd id="ab1"></dd></div><div><dt data-t="ab2_h"></dt><dd data-t="ab2"></dd></div><div><dt data-t="ab3_h"></dt><dd data-t="ab3"></dd></div><div><dt data-t="ab4_h"></dt><dd data-t="ab4"></dd></div><div><dt data-t="ab5_h"></dt><dd data-t="ab5"></dd></div><div class="keys"><dt data-t="ab6_h"></dt><dd data-t="ab6"></dd></div></dl></section>
 </main>
 <div id="dock" role="region" data-ta="dock" aria-label="Replay" hidden><div class="dock_bar"><button id="dock_up" data-t="dock_up"></button><button id="dock_x" data-ta="dock_x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></div><div id="dock_in"></div></div>
-<footer><img class="dcfull" src="logo/data-cruiser.png?v=b3774fd5" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
+<dialog id="story" aria-labelledby="st_h"><div class="st_in">
+  <header class="st_top"><div><h2 id="st_h" tabindex="-1" autofocus>&nbsp;</h2><p data-t="st_p"></p></div><button id="st_x" data-ta="st_x" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></header>
+  <div class="st_bar"><div class="btns"><button id="st_play" class="big"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M3 1v14l12-7z"/><path class="p2" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg><span></span></button><button id="st_back" data-ta="back_v" aria-label="Version before">←</button><button id="st_fwd" data-ta="fwd_v" aria-label="Next version">→</button></div>
+    <div class="st_lead"><b id="st_ahead"></b><div><input type="range" id="lead3" min="0" max="9" step="1" data-ta="hours_ahead" aria-label="Hours ahead"><div class="ticks" id="ticks4"></div></div></div></div>
+  <div class="st_chart"><p id="st_up"></p><p id="st_down"></p><div id="st_scroll"><div id="st_wrap"><div id="st_cols" role="tablist"></div><span class="al s"><b id="st_as"></b></span><span class="al f"><b id="st_af"></b></span></div></div></div>
+  <div class="st_two"><article id="st_card" aria-live="polite"><p class="st_v"><b id="st_id"></b><span id="st_at"></span></p><h3 id="st_what"></h3><p id="st_text"></p><div id="st_nums"></div><p id="st_far"></p></article>
+    <div class="st_play"><div class="st_said"><p><b id="st_day"></b><span id="st_top"></span></p><p id="st_o"></p><p id="st_a"></p></div><canvas id="st_cv" aria-hidden="true"></canvas><p class="st_k"><span id="st_note"></span><span id="st_thin"></span></p>
+      <p class="st_pick"><b data-t="st_pick"></b><span data-t="st_new"></span></p><div class="scroll"><div id="st_sky"></div></div></div></div>
+  <p class="note" data-t="st_note"></p>
+</div></dialog>
+<footer><img class="dcfull" src="logo/data-cruiser.png?v=f9625490" width="112" height="105" alt="Data Cruiser" loading="lazy"><p data-t="src"></p><p><a href="LICENSES.txt" data-t="lic"></a></p></footer>
 <noscript><p style="padding:40px">This page needs JavaScript.</p></noscript>
 </body>
 </html>

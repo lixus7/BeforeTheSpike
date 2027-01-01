@@ -12,6 +12,7 @@ The market operator, AEMO, publishes a price forecast every half hour. We draw o
 - **Battery game.** Buy low, sell into the spike, and race two autopilots.
 - **What if?** Take a real day, make it hotter or trip a power station, and watch the odds of a spike. It runs on a small set of rules in `js/toy.js`, which is not the model behind our forecast.
 - **Trust it?** See which of AEMO's alarms came true, and whether a spike is over.
+- **How it grew.** The version number at the top opens the history of our model since June 2026: what each version changed, how many of the same 61 spikes it sees, and how it would have drawn the same day.
 
 The page is a static website without dependencies. To look at it on your own computer, start any static server in this folder.
 
