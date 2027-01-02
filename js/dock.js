@@ -1,7 +1,7 @@
 // The player comes to the visitor. A day picked further down the page opens in a panel at the bottom of the window, so nobody is thrown back to the top.
 // There is one player: it moves from its place on the first screen into the panel, and back when the first screen is in view again.
-import { $, $$, calm, onChange, t } from './core.js?v=0ef14dc4';
-import * as replay from './replay.js?v=0ef14dc4';
+import { $, $$, calm, onChange, t } from './core.js?v=5be514df';
+import * as replay from './replay.js?v=5be514df';
 let slot, dock, player, open = false, last = null, clicked = null;
 export const docked = () => open;
 const seen = () => { const r = slot.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 56); };

@@ -1,5 +1,5 @@
 // The battery game. You and two autopilots play by the same rules: decide first, then the half hour is priced.
-import { K, Y, RO, RA, C, LAND, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, mix, loadMonth, onChange, FONT, lang, comma } from './core.js?v=0ef14dc4';
+import { K, Y, RO, RA, C, LAND, $, $$, t, hm, shortDate, money, clamp, fit, scale, fade, mix, loadMonth, onChange, FONT, lang, comma } from './core.js?v=5be514df';
 const U = .025, CAP = 80, OUT = 20, IN = 17, EFF = .85;          // energy steps of 0.025 MWh: half an hour at 1 MW gives 20 out, or 17 in after losses
 const DAYS = [['2025-11-19', 'g_d3'], ['2026-02-06', 'g_d0'], ['2026-01-10', 'g_d2'], ['2025-06-26', 'g_d4'], ['2026-10-12', 'g_d1']];
 let D, side = 'o', i = 0, soc = 0, cash = 0, log = [], bots, best, done = false, hold = null, top = 400, day = DAYS[0][0], turn = 0;

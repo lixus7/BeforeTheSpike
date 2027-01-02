@@ -1,6 +1,6 @@
 // How the model grew. One panel over the whole window: a column for every version, what changed in it, and the same day as that version would have drawn it.
-import { K, C, LAND, LINE, $, $$, t, lang, hm, bigDate, shortDate, monthName, money, hours, lead, scale, fit, fade, mix, lerp, ease, calm, onChange, FONT, comma } from './core.js?v=0ef14dc4';
-import { tip } from './tip.js?v=0ef14dc4';
+import { K, C, LAND, LINE, $, $$, t, lang, hm, bigDate, shortDate, monthName, money, hours, lead, scale, fit, fade, mix, lerp, ease, calm, onChange, FONT, comma } from './core.js?v=5be514df';
+import { tip } from './tip.js?v=5be514df';
 let box, V = null, DAYS = null, POOL, june, sel = -1, was = null, pick = null, playing = 0, raf = 0, q = 1, before = '', asked = null, want = null;
 const TOP = 61, k = () => K.leads[lead.i], named = v => /^v\d/.test(v.id) ? v.id : t('v_' + v.id);
 const sp = () => K.sp.filter(s => !s.late), ahead = () => k() === 1 ? t('ahead05') : k() === 2 ? t('ahead1') : t('ahead', { h: hours(k()) });
@@ -46,7 +46,7 @@ function card() {
   const v = V[sel], p = V[sel - 1], i = lead.i, r = { r: money(june.real), p0: june.p[0], p1: june.p[1], same: v.same };
   $('#st_id').textContent = named(v); $('#st_at').textContent = v.id === 'june' ? '' : bigDate(v.at); $('#st_what').textContent = t(`v_${v.id}_h`); $('#st_text').textContent = t(`v_${v.id}_p`, r);
   $('#st_nums').innerHTML = v.shown ? `<p class="o"><b>${v.shown[i]}</b><span>${t('st_seen', { n: TOP })}<small>${p?.shown ? diff(v.shown[i], p.shown[i]) : ''}</small></span></p><p><b>${v.false[i]}</b><span>${t('st_false')}<small>${p?.shown ? diff(v.false[i], p.false[i]) : ''}</small></span></p>` : `<p><span>${t('st_nolead')}</span></p>`;
-  $('#st_far').textContent = v.far ? t('st_far', { n: v.far.n, o: v.far.o[0], fo: v.far.o[1], a: v.far.a[0], fa: v.far.a[1] }) + (p?.far ? (lang === 'zh' ? '' : ' ') + t('st_far_was', { o: p.far.o[0], fo: p.far.o[1] }) : '') : ''; $('#st_try').hidden = !v.far;
+  $('#st_far').textContent = v.week ? t('st_week', { n: v.week.n, o: v.week.o[0], fo: v.week.o[1], a: v.week.a[0], fa: v.week.a[1] }) : v.far ? t('st_far', { n: v.far.n, o: v.far.o[0], fo: v.far.o[1], a: v.far.a[0], fa: v.far.a[1] }) + (p?.far ? (lang === 'zh' ? '' : ' ') + t('st_far_was', { o: p.far.o[0], fo: p.far.o[1] }) : '') : ''; $('#st_try').hidden = !v.far; $('#st_live').hidden = !v.week;
 }
 // ---- the spikes, and the day of one of them
 const has = (v, s) => v?.seen?.[s.i][lead.i] === '1';

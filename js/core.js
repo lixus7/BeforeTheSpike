@@ -1,6 +1,6 @@
 // Shared state: data files, time, language, colours.
 // A "slot" is one half hour, named by its start: minutes since 1970 (UTC) divided by 30.
-import { TEXT } from './i18n.js?v=0ef14dc4';
+import { TEXT } from './i18n.js?v=5be514df';
 
 export const Y = new Map(), RO = new Map(), RA = new Map(), RW = new Map();   // real price, our forecasts, AEMO's forecasts, and which half hours of ours are only a possible spike (one bit each), by slot
 export const LINE = 300;                                      // a spike is a half hour above this
@@ -54,9 +54,10 @@ export function t(key, v = {}) {
 const listeners = new Set();
 export const onChange = f => listeners.add(f);
 export const changed = what => listeners.forEach(f => f(what));
+const LIVE = 'https://lixus7.github.io/SpikeLive/';      // the same model at work now, a page of its own
 export function setLang(l) {
   lang = l; document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
-  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t); });
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t); }); document.querySelectorAll('[data-live]').forEach(e => { e.href = LIVE + '?lang=' + l + e.dataset.live; });
   document.querySelectorAll('[data-ta]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.ta)); });
   document.title = t('title');
   try { localStorage.setItem('lang', l); } catch { }

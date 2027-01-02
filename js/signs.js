@@ -1,5 +1,5 @@
 // What could be seen in the market data at that moment: up to three facts about the half hour of the spike. Facts of a separate set of rules, not the inside of our model.
-import { K, $, t, hm, money } from './core.js?v=0ef14dc4';
+import { K, $, t, hm, money } from './core.js?v=5be514df';
 let data = null, asked = false, wait = null;
 export function load() {
   if (asked) return; asked = true;
